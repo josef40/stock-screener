@@ -2867,3 +2867,9 @@ body.non-charting-mode .chart-stage::after {
     font-weight: 600;
     color: var(--text-secondary);
 }
+
+#btn-is-clear-drawings:hover {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: rgba(248, 113, 113, 0.55);
+    color: #fca5a5;
+}

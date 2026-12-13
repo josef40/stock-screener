@@ -86,10 +86,9 @@ const loadWickScale = (sym, fallback) => {
 export const customWickScale = {
     DI: loadWickScale('DI', loadWickScale('JJDV', 0.2)),
 };
-const IS_DAYS_OPTIONS = ['100', '200', '500', 'max'];
+const IS_DAYS_OPTIONS = ['100', '200', '500'];
 let indicesSectorsDays = (() => {
     const raw = localStorage.getItem('cr_is_days');
-    if (raw === 'max') return 'max';
     const num = Number(raw);
     return (num === 100 || num === 200 || num === 500) ? num : 200;
 })();
@@ -241,7 +240,7 @@ if (el.isDaysToggle) {
         btn.addEventListener('click', () => {
             const raw = btn.dataset.days;
             const num = Number(raw);
-            indicesSectorsDays = raw === 'max' ? 'max' : (num === 100 || num === 500 ? num : 200);
+            indicesSectorsDays = (num === 100 || num === 500) ? num : 200;
             localStorage.setItem('cr_is_days', String(indicesSectorsDays));
             syncIsDaysBtns();
             renderIndicesSectorsData();
@@ -523,7 +522,6 @@ export function scaleCustomWicks(bars, wickScale) {
 
 function renderIndicesSectorsData() {
     if (!ctx.indicesSectorsRawData) return;
-    let maxBarsCount = 0;
     for (const [sym, entry] of indicesSectorsChartMap.entries()) {
         let rawBars;
         if (sym === 'DI') {
@@ -532,7 +530,6 @@ function renderIndicesSectorsData() {
             rawBars = ctx.indicesSectorsRawData[sym] || [];
         }
         const allBars = entry.isCustom ? scaleCustomWicks(rawBars, customWickScale[sym] ?? 0.2) : rawBars;
-        if (allBars.length > maxBarsCount) maxBarsCount = allBars.length;
         if (entry.daysEl) {
             if (allBars.length > 0) {
                 entry.daysEl.textContent = `${allBars.length}d`;
@@ -542,7 +539,7 @@ function renderIndicesSectorsData() {
                 entry.daysEl.classList.add('hidden');
             }
         }
-        const bars = indicesSectorsDays === 'max' ? allBars : allBars.slice(-indicesSectorsDays);
+        const bars = allBars.slice(-indicesSectorsDays);
         const minVisibleTime = bars.length > 0 ? bars[0].time : Infinity;
         entry.barByTime = new Map(bars.map(b => [b.time, b]));
         entry.series.setData(bars.map(b => ({
@@ -562,18 +559,12 @@ function renderIndicesSectorsData() {
             height: entry.chartEl.clientHeight,
         });
         if (bars.length > 0) {
-            const visibleSpan = indicesSectorsDays === 'max' ? bars.length : indicesSectorsDays;
+            const visibleSpan = indicesSectorsDays;
             const gapBars = Math.max(5, Math.round(visibleSpan * 0.05));
             entry.chart.timeScale().setVisibleLogicalRange({
                 from: bars.length - visibleSpan,
                 to: bars.length + gapBars,
             });
-        }
-    }
-    if (el.isDaysToggle) {
-        const maxBtn = el.isDaysToggle.querySelector('.btn-days-opt[data-days="max"]');
-        if (maxBtn) {
-            maxBtn.textContent = maxBarsCount > 0 ? `Max (${maxBarsCount}d)` : 'Max';
         }
     }
     updateMarketSignal();
