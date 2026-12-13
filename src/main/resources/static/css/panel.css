@@ -2667,15 +2667,27 @@ body.non-charting-mode .chart-stage::after {
     width: 100%;
 }
 
+.ticker-row:not(.watchlist-row) {
+    padding-left: 10px;
+}
+
 .row-circle {
     position: relative;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    border: 1.5px solid var(--text-muted);
+    width: 16px;
+    height: 16px;
+    margin-right: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
     flex-shrink: 0;
     cursor: pointer;
-    transition: border-color 0.12s ease;
+    transition: color 0.12s ease;
+}
+
+.row-circle svg {
+    fill: none;
+    transition: fill 0.12s ease;
 }
 
 .row-circle::before {
@@ -2685,12 +2697,15 @@ body.non-charting-mode .chart-stage::after {
 }
 
 .row-circle:hover {
-    border-color: #3b82f6;
+    color: #3b82f6;
 }
 
 .row-circle.marked {
-    background: #3b82f6;
-    border-color: #3b82f6;
+    color: #3b82f6;
+}
+
+.row-circle.marked svg {
+    fill: #3b82f6;
 }
 
 .row-square {
