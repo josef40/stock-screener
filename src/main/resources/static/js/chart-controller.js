@@ -132,7 +132,33 @@ export function updateHeader(row, data) {
         }
     }
     updateSectorIndicator(data?.sector ?? row?.sector, data?.industry ?? row?.industry);
+    updateHdrMarkPill(sym, data);
     updateTimeframeFetchedIndicators();
+}
+
+export function updateHdrMarkPill(sym, data) {
+    if (!el.btnHdrMark) return;
+    if (!sym || sym === '?DI') {
+        el.btnHdrMark.classList.add('hidden');
+        return;
+    }
+    const marked = Boolean(
+        state.watchlistRows.some(r => r.symbol === sym)
+        || data?.inWatchlist
+        || state.screenerRows.find(r => r.symbol === sym)?.inWatchlist
+        || state.indicesSectorsRows.find(r => r.symbol === sym)?.inWatchlist
+    );
+    el.btnHdrMark.textContent = marked ? 'Unmark' : 'Mark';
+    el.btnHdrMark.classList.toggle('marked', marked);
+    el.btnHdrMark.classList.remove('hidden');
+}
+
+if (el.btnHdrMark) {
+    el.btnHdrMark.addEventListener('click', () => {
+        if (state.activeSymbol && state.activeSymbol !== '?DI') {
+            toggleWatchlist(state.activeSymbol);
+        }
+    });
 }
 
 function updateSectorIndicator(sector, industry) {
@@ -677,7 +703,7 @@ export async function toggleWatchlist(symbol) {
 
     if (nextMarked) {
         if (!watchlistMatch) {
-            const sourceRow = screenerMatch || allStocksMatch;
+            const sourceRow = screenerMatch || indicesSectorsMatch;
             state.watchlistRows.push(sourceRow ? { ...sourceRow, inWatchlist: true } : { symbol, inWatchlist: true });
         }
     } else {
@@ -688,16 +714,22 @@ export async function toggleWatchlist(symbol) {
     // 2. Update DOM immediately without blocking on network
     if (state.activeTab === 'watchlist') {
         const rows = getActiveRows();
-        if (state.selectedIndex >= rows.length) {
-            state.selectedIndex = rows.length - 1;
-        }
-        renderList();
-        if (state.selectedIndex >= 0) {
-            selectIndex(state.selectedIndex);
+        if (nextMarked && state.activeSymbol === symbol) {
+            state.selectedIndex = rows.findIndex(r => r.symbol === symbol);
+            state.watchlistSymbol = symbol;
+            localStorage.setItem('cr_watchlist_symbol', symbol);
+            renderList();
+            updateNavPosition();
         } else {
-            state.watchlistSymbol = null;
-            localStorage.removeItem('cr_watchlist_symbol');
-            clearChart();
+            state.selectedIndex = state.activeSymbol
+                ? rows.findIndex(r => r.symbol === state.activeSymbol)
+                : -1;
+            if (state.watchlistSymbol === symbol) {
+                state.watchlistSymbol = null;
+                localStorage.removeItem('cr_watchlist_symbol');
+            }
+            renderList();
+            updateNavPosition();
         }
     } else {
         const activeRows = getActiveRows();
@@ -708,6 +740,10 @@ export async function toggleWatchlist(symbol) {
             domCircle.classList.toggle('marked', nextMarked);
             domCircle.title = nextMarked ? 'Remove from watchlist' : 'Add to watchlist';
         }
+    }
+
+    if (state.activeSymbol === symbol) {
+        updateHdrMarkPill(symbol, { inWatchlist: nextMarked });
     }
 
     // 3. Persist to Postgres in background

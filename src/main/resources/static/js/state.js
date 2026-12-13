@@ -61,6 +61,7 @@ export const el = {
     fetchingCallTimer: document.getElementById('fetching-call-timer'),
     hdrDataHint: document.querySelector('.hdr-data-hint'),
     hdrMarketStatus: document.getElementById('hdr-market-status'),
+    btnHdrMark: document.getElementById('btn-hdr-mark'),
     hdrCandleHl: document.getElementById('hdr-candle-hl'),
     btnTfMonthly: document.getElementById('btn-tf-monthly'),
     btnTfWeekly: document.getElementById('btn-tf-weekly'),

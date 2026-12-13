@@ -2,7 +2,7 @@ import { ctx, el, state } from './state.js';
 import { redoDrawing, setTool, undoDrawing } from './drawings.js';
 import { getActiveRows, getTabSymbol, loadScreener, loadWatchlist } from './data-fetch.js';
 import { applyColorToSelection, getLastIndicesSectorsColor, getLastWatchlistColor, isWatchlistRowHidden, renderList, saveIndicesSectorsColors, saveWatchlistSections, updateMultiSelectedDom, updateNavPosition } from './list-panel.js';
-import { clearChart, closeModuleMenu, openSymbolSearch, renderHeaderCallTimer, selectIndex, setTimeframe, toggleWatchlist } from './chart-controller.js';
+import { clearChart, closeModuleMenu, openSymbolSearch, renderHeaderCallTimer, selectIndex, setTimeframe, toggleWatchlist, updateHdrMarkPill } from './chart-controller.js';
 import { loadIndicesSectors } from './indices-sectors.js';
 import { loadDrawingHistory, pollAllStocksFetchStatus, renderAllStocksFetchStatus, renderBatchFetchQueue, renderBatchStatusText, updateFetchingTabHighlight } from './fetching.js';
 import { parseRouteFromLocation, setActiveModule } from './main.js';
@@ -301,10 +301,19 @@ async function unmarkAllWatchlist({ clearSections = false } = {}) {
     saveWatchlistSections();
     state.screenerRows.forEach(r => { r.inWatchlist = false; });
     state.indicesSectorsRows.forEach(r => { r.inWatchlist = false; });
+    for (const cache of [state.chartCache, state.dailyChartCache, state.chart15mCache, state.chart1mCache]) {
+        for (const entry of cache.values()) {
+            if (entry) entry.inWatchlist = false;
+        }
+    }
     el.watchlistCount.textContent = '0';
-    renderList();
     if (state.activeTab === 'watchlist') {
-        clearChart();
+        state.selectedIndex = -1;
+    }
+    renderList();
+    updateNavPosition();
+    if (state.activeSymbol) {
+        updateHdrMarkPill(state.activeSymbol, { inWatchlist: false });
     }
     const url = clearSections ? '/api/watchlist' : '/api/watchlist?keepSections=true';
     await fetch(url, { method: 'DELETE' });
