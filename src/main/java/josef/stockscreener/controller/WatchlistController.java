@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -40,8 +41,10 @@ public class WatchlistController {
     }
 
     @DeleteMapping("/watchlist")
-    public ResponseEntity<Map<String, Object>> clearWatchlist() {
-        watchlistService.clear();
+    public ResponseEntity<Map<String, Object>> clearWatchlist(
+        @RequestParam(defaultValue = "false") boolean keepSections
+    ) {
+        watchlistService.clear(keepSections);
         return ResponseEntity.ok(Map.of("cleared", true));
     }
 

@@ -35,9 +35,11 @@ public class WatchlistService {
     }
 
     @Transactional
-    public void clear() {
+    public void clear(boolean keepSections) {
         watchlistRepository.deleteAllInBatch();
-        watchlistSectionRepository.deleteAllInBatch();
+        if (!keepSections) {
+            watchlistSectionRepository.deleteAllInBatch();
+        }
     }
 
     public List<WatchlistSectionDto> getSections() {

@@ -286,11 +286,16 @@ if (el.tabLogs) el.tabLogs.addEventListener('click', () => switchTab('logs'));
 if (el.tabDrawings) el.tabDrawings.addEventListener('click', () => switchTab('drawings'));
 if (el.tabFetching) el.tabFetching.addEventListener('click', () => openFetchingDropdown());
 
-async function unmarkAllWatchlist() {
-    if (state.watchlistRows.length === 0 && state.watchlistSections.length === 0) return;
-    if (!confirm('Are you sure you want to unmark all stocks from the watchlist and remove all sections?')) return;
+async function unmarkAllWatchlist({ clearSections = false } = {}) {
+    if (state.watchlistRows.length === 0 && (!clearSections || state.watchlistSections.length === 0)) return;
+    const msg = clearSections
+        ? 'Are you sure you want to unmark all stocks from the watchlist and remove all sections?'
+        : 'Are you sure you want to unmark all stocks from the watchlist? (Sections will be kept.)';
+    if (!confirm(msg)) return;
     state.watchlistRows = [];
-    state.watchlistSections = [];
+    if (clearSections) {
+        state.watchlistSections = [];
+    }
     state.watchlistSymbol = null;
     localStorage.removeItem('cr_watchlist_symbol');
     saveWatchlistSections();
@@ -301,7 +306,8 @@ async function unmarkAllWatchlist() {
     if (state.activeTab === 'watchlist') {
         clearChart();
     }
-    await fetch('/api/watchlist', { method: 'DELETE' });
+    const url = clearSections ? '/api/watchlist' : '/api/watchlist?keepSections=true';
+    await fetch(url, { method: 'DELETE' });
 }
 
 export async function clearAllWatchlistColors() {
@@ -311,9 +317,9 @@ export async function clearAllWatchlistColors() {
     await fetch('/api/watchlist/colors', { method: 'DELETE' });
 }
 
-el.btnUnmarkAll.addEventListener('click', unmarkAllWatchlist);
+el.btnUnmarkAll.addEventListener('click', () => unmarkAllWatchlist({ clearSections: false }));
 if (el.btnClearWatchlist) {
-    el.btnClearWatchlist.addEventListener('click', unmarkAllWatchlist);
+    el.btnClearWatchlist.addEventListener('click', () => unmarkAllWatchlist({ clearSections: true }));
 }
 if (el.btnClearColors) {
     el.btnClearColors.addEventListener('click', clearAllWatchlistColors);
