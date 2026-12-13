@@ -70,21 +70,9 @@ const indicesSectorsChartMap = new Map();
 ctx.indicesSectorsRawData = null;
 let syncingIsCrosshair = false;
 let indicesSectorsSyncCross = localStorage.getItem('cr_is_cross_sync') === 'true';
-ctx.diUse20d = (() => {
-    const saved = localStorage.getItem('cr_is_di_dv20');
-    if (saved != null) return saved === 'true';
-    const legacy = localStorage.getItem('cr_is_jj_dv20');
-    if (legacy != null) return legacy === 'true';
-    return true;
-})();
-const loadWickScale = (sym, fallback) => {
-    const raw = localStorage.getItem(`cr_is_wick_${sym}`);
-    if (raw == null || raw === '') return fallback;
-    const num = Number(raw);
-    return Number.isFinite(num) && num >= 0 && num <= 5 ? num : fallback;
-};
+ctx.diUse20d = true;
 export const customWickScale = {
-    DI: loadWickScale('DI', loadWickScale('JJDV', 0.2)),
+    DI: 0.2,
 };
 const IS_DAYS_OPTIONS = ['100', '200', '500'];
 let indicesSectorsDays = (() => {
@@ -287,52 +275,10 @@ function ensureIndicesSectorsGridBuilt() {
                 `<span class="is-card-name">${item.name}</span>`;
             if (item.isCustom) {
                 head.title = `Open ?${item.symbol} in Charting`;
-                head.addEventListener('click', (e) => {
-                    if (e.target.closest('.is-card-head-tools')) return;
+                head.addEventListener('click', () => {
                     setActiveModule('charting');
                     loadCustomSymbol(`?${item.symbol}`);
                 });
-                const tools = document.createElement('div');
-                tools.className = 'is-card-head-tools';
-
-                const chkLabel = document.createElement('label');
-                chkLabel.className = 'is-card-chk-label';
-                const chk = document.createElement('input');
-                chk.type = 'checkbox';
-                chkLabel.title = 'Use 20-day avg lagged dollar volume instead of 1-day';
-                chk.checked = ctx.diUse20d;
-                chk.addEventListener('change', () => {
-                    ctx.diUse20d = chk.checked;
-                    localStorage.setItem('cr_is_di_dv20', String(ctx.diUse20d));
-                    renderIndicesSectorsData();
-                    loadCustomIndexMovers();
-                });
-                chkLabel.appendChild(chk);
-                chkLabel.appendChild(document.createTextNode('20d'));
-                tools.appendChild(chkLabel);
-
-                const wickLabel = document.createElement('label');
-                wickLabel.className = 'is-wick-label';
-                const defaultWick = 0.2;
-                wickLabel.title = `Wick scaling for ${item.symbol} (0 = no wicks, ${defaultWick} = default, 1 = full raw average)`;
-                wickLabel.innerHTML = `<span>Wick</span>`;
-                const wickInput = document.createElement('input');
-                wickInput.type = 'number';
-                wickInput.min = '0';
-                wickInput.max = '5';
-                wickInput.step = '0.05';
-                wickInput.value = String(customWickScale[item.symbol] ?? defaultWick);
-                wickInput.addEventListener('input', () => {
-                    const val = Number(wickInput.value);
-                    if (!Number.isFinite(val) || val < 0) return;
-                    customWickScale[item.symbol] = Math.min(5, val);
-                    localStorage.setItem(`cr_is_wick_${item.symbol}`, String(customWickScale[item.symbol]));
-                    renderIndicesSectorsData();
-                });
-                wickLabel.appendChild(wickInput);
-                tools.appendChild(wickLabel);
-
-                head.appendChild(tools);
             } else {
                 head.addEventListener('click', () => {
                     setActiveModule('charting');
