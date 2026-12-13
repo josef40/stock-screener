@@ -735,13 +735,13 @@ export async function pollSyncStatus() {
             await Promise.all([loadWatchlist(true), loadScreener(true)]);
             pollAllStocksFetchStatus();
             const activeMod = localStorage.getItem('cr_active_module');
-            if (activeMod === 'dinson-index' || activeMod === 'sectors') {
+            if (activeMod === 'custom-index' || activeMod === 'sectors') {
                 loadIndicesSectors();
             }
         } else if (isMarketRunning && (s.dailyDaysFetched ?? 0) !== lastMarketDaysFetched) {
             lastMarketDaysFetched = s.dailyDaysFetched ?? 0;
             const activeMod = localStorage.getItem('cr_active_module');
-            if (activeMod === 'dinson-index' || activeMod === 'sectors') {
+            if (activeMod === 'custom-index' || activeMod === 'sectors') {
                 loadIndicesSectors();
             }
         } else if (hourlyProgressed && state.activeTab !== 'logs' && state.selectedIndex >= 0 && state.activeSymbol) {

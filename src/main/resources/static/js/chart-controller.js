@@ -107,7 +107,7 @@ const EXCHANGE_DISPLAY_MAP = {
 };
 
 function formatExchangeLabel(sym, rawExchange) {
-    if (sym === '?DI') return 'US 5000';
+    if (sym === '?CI') return 'US 5000';
     const ex = (rawExchange || '').trim().toUpperCase();
     if (!ex) return '';
     return EXCHANGE_DISPLAY_MAP[ex] || ex;
@@ -138,7 +138,7 @@ export function updateHeader(row, data) {
 
 export function updateHdrMarkPill(sym, data) {
     if (!el.btnHdrMark) return;
-    if (!sym || sym === '?DI') {
+    if (!sym || sym === '?CI') {
         el.btnHdrMark.classList.add('hidden');
         return;
     }
@@ -155,7 +155,7 @@ export function updateHdrMarkPill(sym, data) {
 
 if (el.btnHdrMark) {
     el.btnHdrMark.addEventListener('click', () => {
-        if (state.activeSymbol && state.activeSymbol !== '?DI') {
+        if (state.activeSymbol && state.activeSymbol !== '?CI') {
             toggleWatchlist(state.activeSymbol);
         }
     });
@@ -251,7 +251,7 @@ export function applyTimeframeUi(tf) {
 }
 
 function isCustomIndexSymbol(sym) {
-    return sym === '?DI';
+    return sym === '?CI';
 }
 
 export function isTimeframeFetched(sym, tf) {
@@ -323,7 +323,7 @@ if (el.btnTf1m) el.btnTf1m.addEventListener('click', () => setTimeframe('1m'));
 export async function loadCustomSymbol(symbol) {
     if (!symbol) return;
     hideChartNotice();
-    if (symbol === '?DI') {
+    if (symbol === '?CI') {
         if (!['D', 'W', 'M'].includes(state.timeframe)) {
             state.timeframe = 'D';
             localStorage.setItem('cr_timeframe', 'D');
@@ -501,7 +501,7 @@ export async function selectIndex(index) {
 
     state.selectedIndex = index;
     const row = rows[index];
-    if (row.symbol === '?DI' && !['D', 'W', 'M'].includes(state.timeframe)) {
+    if (row.symbol === '?CI' && !['D', 'W', 'M'].includes(state.timeframe)) {
         state.timeframe = 'D';
         localStorage.setItem('cr_timeframe', 'D');
         applyTimeframeUi('D');

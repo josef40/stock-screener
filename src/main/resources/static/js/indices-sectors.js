@@ -21,7 +21,7 @@ export const MARKET_SECTORS = [
 ];
 
 export const CUSTOM_INDICES = [
-    { symbol: 'DI', isCustom: true, name: 'Custom Index' },
+    { symbol: 'CI', isCustom: true, name: 'Custom Index' },
 ];
 
 const savedIsColors = loadIndicesSectorsColors();
@@ -66,10 +66,10 @@ let syncingIsCrosshair = false;
 let indicesSectorsSyncCross = localStorage.getItem('cr_is_cross_sync') === 'true';
 ctx.diUse20d = true;
 export const customWickScale = {
-    DI: 0.2,
+    CI: 0.2,
 };
 function getActiveOverviewMode() {
-    return el.indicesSectorsView?.dataset.mode === 'dinson-index' ? 'dinson-index' : 'sectors';
+    return el.indicesSectorsView?.dataset.mode === 'custom-index' ? 'custom-index' : 'sectors';
 }
 
 function loadModeDays(key, fallbackKey) {
@@ -97,12 +97,12 @@ function loadModeMaVis(key, fallbackKey) {
 }
 
 const daysByMode = {
-    'dinson-index': loadModeDays('cr_di_days'),
+    'custom-index': loadModeDays('cr_di_days'),
     'sectors': loadModeDays('cr_sec_days', 'cr_is_days'),
 };
 
 const maVisByMode = {
-    'dinson-index': loadModeMaVis('cr_di_ma_vis'),
+    'custom-index': loadModeMaVis('cr_di_ma_vis'),
     'sectors': loadModeMaVis('cr_sec_ma_vis', 'cr_is_ma_vis'),
 };
 
@@ -116,7 +116,7 @@ function applyIndicesSectorsMaVisibility() {
         });
     }
     for (const entry of indicesSectorsChartMap.values()) {
-        const modeMa = entry.isCustom ? maVisByMode['dinson-index'] : maVisByMode['sectors'];
+        const modeMa = entry.isCustom ? maVisByMode['custom-index'] : maVisByMode['sectors'];
         if (entry.maSeriesList) {
             entry.maSeriesList.forEach(({ period, series }) => {
                 series.applyOptions({ visible: Boolean(modeMa[period]) });
@@ -134,7 +134,7 @@ if (isMaGroupEl) {
             if (![10, 20, 50, 200].includes(p)) return;
             const mode = getActiveOverviewMode();
             maVisByMode[mode][p] = !maVisByMode[mode][p];
-            const key = mode === 'dinson-index' ? 'cr_di_ma_vis' : 'cr_sec_ma_vis';
+            const key = mode === 'custom-index' ? 'cr_di_ma_vis' : 'cr_sec_ma_vis';
             localStorage.setItem(key, JSON.stringify(maVisByMode[mode]));
             applyIndicesSectorsMaVisibility();
         });
@@ -178,7 +178,7 @@ if (el.isDaysToggle) {
             const num = Number(raw);
             const mode = getActiveOverviewMode();
             daysByMode[mode] = (num === 100 || num === 500) ? num : 200;
-            const key = mode === 'dinson-index' ? 'cr_di_days' : 'cr_sec_days';
+            const key = mode === 'custom-index' ? 'cr_di_days' : 'cr_sec_days';
             localStorage.setItem(key, String(daysByMode[mode]));
             syncIsDaysBtns();
             renderIndicesSectorsData();
@@ -269,7 +269,7 @@ function ensureIndicesSectorsGridBuilt() {
                 lastValueVisible: false,
             });
 
-            const itemMaVis = item.isCustom ? maVisByMode['dinson-index'] : maVisByMode['sectors'];
+            const itemMaVis = item.isCustom ? maVisByMode['custom-index'] : maVisByMode['sectors'];
             const maSeriesList = MA_CONFIGS.map(cfg => ({
                 period: cfg.period,
                 series: miniChart.addLineSeries({
@@ -356,7 +356,7 @@ function renderIndicesSectorsData() {
     if (!ctx.indicesSectorsRawData) return;
     for (const [sym, entry] of indicesSectorsChartMap.entries()) {
         let rawBars;
-        if (sym === 'DI') {
+        if (sym === 'CI') {
             rawBars = ctx.indicesSectorsRawData[ctx.diUse20d ? 'DI20' : 'DI'] || [];
         } else {
             rawBars = ctx.indicesSectorsRawData[sym] || [];
@@ -371,7 +371,7 @@ function renderIndicesSectorsData() {
                 entry.daysEl.classList.add('hidden');
             }
         }
-        const modeDays = entry.isCustom ? daysByMode['dinson-index'] : daysByMode['sectors'];
+        const modeDays = entry.isCustom ? daysByMode['custom-index'] : daysByMode['sectors'];
         const bars = allBars.slice(-modeDays);
         const minVisibleTime = bars.length > 0 ? bars[0].time : Infinity;
         entry.barByTime = new Map(bars.map(b => [b.time, b]));

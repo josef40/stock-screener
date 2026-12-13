@@ -150,9 +150,9 @@ function aggregateDailyBars(dailyBars, tf) {
 }
 
 export function getCustomChartPayload(symbol) {
-    if (symbol !== '?DI' || !ctx.indicesSectorsRawData) return null;
+    if (symbol !== '?CI' || !ctx.indicesSectorsRawData) return null;
     const rawBars = ctx.indicesSectorsRawData[ctx.diUse20d ? 'DI20' : 'DI'] || [];
-    const wick = customWickScale.DI ?? 0.2;
+    const wick = customWickScale.CI ?? 0.2;
     const dailyBars = scaleCustomWicks(rawBars, wick);
     const bars = (state.timeframe === 'W' || state.timeframe === 'M')
         ? aggregateDailyBars(dailyBars, state.timeframe)
@@ -161,7 +161,7 @@ export function getCustomChartPayload(symbol) {
 }
 
 export async function fetchChartData(symbol, signal, { prefetch = false } = {}) {
-    if (symbol === '?DI') {
+    if (symbol === '?CI') {
         await ensureIndicesSectorsDataLoaded();
         return getCustomChartPayload(symbol) || { symbol, bars: [] };
     }
