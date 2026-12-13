@@ -2,7 +2,6 @@ package josef.stockscreener.service;
 
 import josef.stockscreener.model.WatchlistItem;
 import josef.stockscreener.model.WatchlistSection;
-import josef.stockscreener.repository.BatchFetchQueueRepository;
 import josef.stockscreener.repository.WatchlistRepository;
 import josef.stockscreener.repository.WatchlistSectionRepository;
 import josef.stockscreener.util.Symbols;
@@ -20,7 +19,6 @@ public class WatchlistService {
 
     private final WatchlistRepository watchlistRepository;
     private final WatchlistSectionRepository watchlistSectionRepository;
-    private final BatchFetchQueueRepository batchFetchQueueRepository;
 
     public record WatchlistSectionDto(String id, String title, boolean collapsed, int index) {}
 
@@ -51,7 +49,6 @@ public class WatchlistService {
     @Transactional
     public int saveSections(List<WatchlistSectionDto> sections) {
         watchlistSectionRepository.deleteAllInBatch();
-        batchFetchQueueRepository.deleteAllInBatch();
         if (sections != null) {
             for (int i = 0; i < sections.size(); i++) {
                 WatchlistSectionDto dto = sections.get(i);

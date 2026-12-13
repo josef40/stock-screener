@@ -39,6 +39,7 @@ export async function loadWatchlistSections() {
             if (serverSections.length > 0) {
                 state.watchlistSections = serverSections;
                 localStorage.setItem('cr_watchlist_sections', JSON.stringify(serverSections));
+                if (state.activeTab === 'watchlist') renderList();
                 return;
             }
         }
@@ -52,6 +53,7 @@ export async function loadWatchlistSections() {
         state.watchlistSections = normalizeWatchlistSections(parsed);
         if (state.watchlistSections.length > 0) {
             persistWatchlistSections();
+            if (state.activeTab === 'watchlist') renderList();
         }
     } catch {
         state.watchlistSections = [];
@@ -615,9 +617,6 @@ export function renderList() {
     const frag = document.createDocumentFragment();
     const isWatchlist = state.activeTab === 'watchlist';
     const isIndicesSectors = state.activeTab === 'indices-sectors';
-    if (isWatchlist) {
-        saveWatchlistSections();
-    }
 
     rows.forEach((row, idx) => {
         if (state.activeTab === 'indices-sectors') {
