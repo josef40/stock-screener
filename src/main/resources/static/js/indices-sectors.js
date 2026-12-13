@@ -68,15 +68,20 @@ ctx.diUse20d = true;
 export const customWickScale = {
     DI: 0.2,
 };
-const IS_DAYS_OPTIONS = ['100', '200', '500'];
-let indicesSectorsDays = (() => {
-    const raw = localStorage.getItem('cr_is_days');
+function getActiveOverviewMode() {
+    return el.indicesSectorsView?.dataset.mode === 'dinson-index' ? 'dinson-index' : 'sectors';
+}
+
+function loadModeDays(key, fallbackKey) {
+    const raw = localStorage.getItem(key) ?? (fallbackKey ? localStorage.getItem(fallbackKey) : null);
     const num = Number(raw);
     return (num === 100 || num === 200 || num === 500) ? num : 200;
-})();
-const indicesSectorsMaVis = (() => {
+}
+
+function loadModeMaVis(key, fallbackKey) {
     try {
-        const raw = JSON.parse(localStorage.getItem('cr_is_ma_vis') || 'null');
+        const rawStr = localStorage.getItem(key) ?? (fallbackKey ? localStorage.getItem(fallbackKey) : null);
+        const raw = JSON.parse(rawStr || 'null');
         if (raw && typeof raw === 'object') {
             return {
                 10: raw[10] === true,
@@ -89,19 +94,32 @@ const indicesSectorsMaVis = (() => {
         // ignore
     }
     return { 10: false, 20: false, 50: true, 200: false };
-})();
+}
+
+const daysByMode = {
+    'dinson-index': loadModeDays('cr_di_days'),
+    'sectors': loadModeDays('cr_sec_days', 'cr_is_days'),
+};
+
+const maVisByMode = {
+    'dinson-index': loadModeMaVis('cr_di_ma_vis'),
+    'sectors': loadModeMaVis('cr_sec_ma_vis', 'cr_is_ma_vis'),
+};
+
 function applyIndicesSectorsMaVisibility() {
+    const activeMa = maVisByMode[getActiveOverviewMode()];
     const group = document.getElementById('is-ma-toggle-group');
     if (group) {
         group.querySelectorAll('.sent-leg-item').forEach(btn => {
             const p = Number(btn.dataset.ma);
-            btn.classList.toggle('active', Boolean(indicesSectorsMaVis[p]));
+            btn.classList.toggle('active', Boolean(activeMa[p]));
         });
     }
     for (const entry of indicesSectorsChartMap.values()) {
+        const modeMa = entry.isCustom ? maVisByMode['dinson-index'] : maVisByMode['sectors'];
         if (entry.maSeriesList) {
             entry.maSeriesList.forEach(({ period, series }) => {
-                series.applyOptions({ visible: Boolean(indicesSectorsMaVis[period]) });
+                series.applyOptions({ visible: Boolean(modeMa[period]) });
             });
         }
     }
@@ -114,8 +132,10 @@ if (isMaGroupEl) {
         btn.addEventListener('click', () => {
             const p = Number(btn.dataset.ma);
             if (![10, 20, 50, 200].includes(p)) return;
-            indicesSectorsMaVis[p] = !indicesSectorsMaVis[p];
-            localStorage.setItem('cr_is_ma_vis', JSON.stringify(indicesSectorsMaVis));
+            const mode = getActiveOverviewMode();
+            maVisByMode[mode][p] = !maVisByMode[mode][p];
+            const key = mode === 'dinson-index' ? 'cr_di_ma_vis' : 'cr_sec_ma_vis';
+            localStorage.setItem(key, JSON.stringify(maVisByMode[mode]));
             applyIndicesSectorsMaVisibility();
         });
     });
@@ -142,19 +162,24 @@ if (btnIsCrossToggle) {
     });
 }
 
+function syncIsDaysBtns() {
+    if (!el.isDaysToggle) return;
+    const activeDays = daysByMode[getActiveOverviewMode()];
+    el.isDaysToggle.querySelectorAll('.btn-days-opt').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.days === String(activeDays));
+    });
+}
+
 if (el.isDaysToggle) {
-    const syncIsDaysBtns = () => {
-        el.isDaysToggle.querySelectorAll('.btn-days-opt').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.days === String(indicesSectorsDays));
-        });
-    };
     syncIsDaysBtns();
     el.isDaysToggle.querySelectorAll('.btn-days-opt').forEach(btn => {
         btn.addEventListener('click', () => {
             const raw = btn.dataset.days;
             const num = Number(raw);
-            indicesSectorsDays = (num === 100 || num === 500) ? num : 200;
-            localStorage.setItem('cr_is_days', String(indicesSectorsDays));
+            const mode = getActiveOverviewMode();
+            daysByMode[mode] = (num === 100 || num === 500) ? num : 200;
+            const key = mode === 'dinson-index' ? 'cr_di_days' : 'cr_sec_days';
+            localStorage.setItem(key, String(daysByMode[mode]));
             syncIsDaysBtns();
             renderIndicesSectorsData();
         });
@@ -244,6 +269,7 @@ function ensureIndicesSectorsGridBuilt() {
                 lastValueVisible: false,
             });
 
+            const itemMaVis = item.isCustom ? maVisByMode['dinson-index'] : maVisByMode['sectors'];
             const maSeriesList = MA_CONFIGS.map(cfg => ({
                 period: cfg.period,
                 series: miniChart.addLineSeries({
@@ -252,7 +278,7 @@ function ensureIndicesSectorsGridBuilt() {
                     priceLineVisible: false,
                     lastValueVisible: false,
                     crosshairMarkerVisible: false,
-                    visible: Boolean(indicesSectorsMaVis[cfg.period]),
+                    visible: Boolean(itemMaVis[cfg.period]),
                 }),
             }));
 
@@ -345,7 +371,8 @@ function renderIndicesSectorsData() {
                 entry.daysEl.classList.add('hidden');
             }
         }
-        const bars = allBars.slice(-indicesSectorsDays);
+        const modeDays = entry.isCustom ? daysByMode['dinson-index'] : daysByMode['sectors'];
+        const bars = allBars.slice(-modeDays);
         const minVisibleTime = bars.length > 0 ? bars[0].time : Infinity;
         entry.barByTime = new Map(bars.map(b => [b.time, b]));
         entry.series.setData(bars.map(b => ({
@@ -365,7 +392,7 @@ function renderIndicesSectorsData() {
             height: entry.chartEl.clientHeight,
         });
         if (bars.length > 0) {
-            const visibleSpan = indicesSectorsDays;
+            const visibleSpan = modeDays;
             const gapBars = Math.max(5, Math.round(visibleSpan * 0.05));
             entry.chart.timeScale().setVisibleLogicalRange({
                 from: bars.length - visibleSpan,
@@ -478,6 +505,8 @@ export async function ensureIndicesSectorsDataLoaded({ force = false } = {}) {
 export async function loadIndicesSectors() {
     const isVisible = el.indicesSectorsView && !el.indicesSectorsView.classList.contains('hidden');
     if (isVisible) {
+        applyIndicesSectorsMaVisibility();
+        syncIsDaysBtns();
         ensureIndicesSectorsGridBuilt();
     }
     const data = await ensureIndicesSectorsDataLoaded({ force: isVisible });
