@@ -1,6 +1,6 @@
 import { ctx, el, state } from './state.js';
 import { redoDrawing, setTool, undoDrawing } from './drawings.js';
-import { getActiveRows, getTabSymbol, loadAllStocks, loadScreener, loadWatchlist } from './data-fetch.js';
+import { getActiveRows, getTabSymbol, loadScreener, loadWatchlist } from './data-fetch.js';
 import { applyColorToSelection, getLastIndicesSectorsColor, getLastWatchlistColor, isWatchlistRowHidden, renderList, saveIndicesSectorsColors, saveWatchlistSections, updateMultiSelectedDom, updateNavPosition } from './list-panel.js';
 import { clearChart, closeModuleMenu, openSymbolSearch, renderHeaderCallTimer, selectIndex, setTimeframe, toggleWatchlist } from './chart-controller.js';
 import { loadIndicesSectors } from './indices-sectors.js';
@@ -181,17 +181,15 @@ if (el.btnScreenerFiltersToggle) {
 // --- Tabs & Filters ---
 export function applyTabUi(tab) {
     state.activeTab = tab;
-    if (tab === 'watchlist' || tab === 'screener' || tab === 'all-stocks' || tab === 'indices-sectors') {
+    if (tab === 'watchlist' || tab === 'screener' || tab === 'indices-sectors') {
         state.activeListTab = tab;
         localStorage.setItem('cr_active_list_tab', tab);
     }
     el.tabWatchlist.classList.toggle('active', tab === 'watchlist');
     el.tabScreener.classList.toggle('active', tab === 'screener');
-    if (el.tabAllStocks) el.tabAllStocks.classList.toggle('active', tab === 'all-stocks');
     if (el.tabIndicesSectors) el.tabIndicesSectors.classList.toggle('active', tab === 'indices-sectors');
     el.tabWatchlist.classList.toggle('list-active', state.activeListTab === 'watchlist');
     el.tabScreener.classList.toggle('list-active', state.activeListTab === 'screener');
-    if (el.tabAllStocks) el.tabAllStocks.classList.toggle('list-active', state.activeListTab === 'all-stocks');
     if (el.tabIndicesSectors) el.tabIndicesSectors.classList.toggle('list-active', state.activeListTab === 'indices-sectors');
     if (el.tabLogs) el.tabLogs.classList.toggle('active', tab === 'logs');
     if (el.tabDrawings) el.tabDrawings.classList.toggle('active', tab === 'drawings');
@@ -202,7 +200,6 @@ export function applyTabUi(tab) {
     el.screenerFilters.classList.toggle('hidden', tab !== 'screener');
     el.watchlistToolbar.classList.toggle('hidden', tab !== 'watchlist');
     if (el.isColorToolbar) el.isColorToolbar.classList.toggle('hidden', tab !== 'indices-sectors');
-    if (el.allStocksInfo) el.allStocksInfo.classList.toggle('hidden', tab !== 'all-stocks');
     el.tickerList.classList.toggle('hidden', isDrawings || isFetching);
     if (el.drawingsPane) el.drawingsPane.classList.toggle('hidden', !isDrawings);
     if (el.fetchingPane) el.fetchingPane.classList.toggle('hidden', !isFetching);
@@ -217,20 +214,19 @@ ctx.isListScrollInitialized = false;
 
 function getScrollStorageKey(tab) {
     if (tab === 'watchlist') return 'cr_scroll_watchlist';
-    if (tab === 'all-stocks') return 'cr_scroll_all_stocks';
     if (tab === 'indices-sectors') return 'cr_scroll_indices_sectors';
     return 'cr_scroll_screener';
 }
 
 export function saveListScroll(tab = state.activeTab) {
     if (!ctx.isListScrollInitialized || !el.tickerList) return;
-    if (tab !== 'screener' && tab !== 'watchlist' && tab !== 'all-stocks' && tab !== 'indices-sectors') return;
+    if (tab !== 'screener' && tab !== 'watchlist' && tab !== 'indices-sectors') return;
     localStorage.setItem(getScrollStorageKey(tab), String(el.tickerList.scrollTop));
 }
 
 export function restoreListScroll(tab = state.activeTab) {
     if (!el.tickerList) return;
-    if (tab !== 'screener' && tab !== 'watchlist' && tab !== 'all-stocks' && tab !== 'indices-sectors') return;
+    if (tab !== 'screener' && tab !== 'watchlist' && tab !== 'indices-sectors') return;
     const raw = localStorage.getItem(getScrollStorageKey(tab));
     if (raw === null) return;
     const saved = Number(raw);
@@ -285,12 +281,10 @@ export function switchTab(tab) {
 
 el.tabWatchlist.addEventListener('click', () => switchTab('watchlist'));
 el.tabScreener.addEventListener('click', () => switchTab('screener'));
-if (el.tabAllStocks) el.tabAllStocks.addEventListener('click', () => switchTab('all-stocks'));
 if (el.tabIndicesSectors) el.tabIndicesSectors.addEventListener('click', () => switchTab('indices-sectors'));
 if (el.tabLogs) el.tabLogs.addEventListener('click', () => switchTab('logs'));
 if (el.tabDrawings) el.tabDrawings.addEventListener('click', () => switchTab('drawings'));
 if (el.tabFetching) el.tabFetching.addEventListener('click', () => openFetchingDropdown());
-if (el.btnGoFetchingTab) el.btnGoFetchingTab.addEventListener('click', () => openFetchingDropdown());
 
 async function unmarkAllWatchlist() {
     if (state.watchlistRows.length === 0 && state.watchlistSections.length === 0) return;
@@ -301,7 +295,6 @@ async function unmarkAllWatchlist() {
     localStorage.removeItem('cr_watchlist_symbol');
     saveWatchlistSections();
     state.screenerRows.forEach(r => { r.inWatchlist = false; });
-    state.allStocksRows.forEach(r => { r.inWatchlist = false; });
     state.indicesSectorsRows.forEach(r => { r.inWatchlist = false; });
     el.watchlistCount.textContent = '0';
     renderList();
@@ -727,7 +720,7 @@ export async function pollSyncStatus() {
 
         if (finishedNow || enteredHourlyNow) {
             state.chartCache.clear();
-            await Promise.all([loadWatchlist(true), loadScreener(true), loadAllStocks(true)]);
+            await Promise.all([loadWatchlist(true), loadScreener(true)]);
             pollAllStocksFetchStatus();
             if (localStorage.getItem('cr_active_module') === 'indices-sectors') {
                 loadIndicesSectors();

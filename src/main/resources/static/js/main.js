@@ -1,6 +1,6 @@
 import { ctx, el, state } from './state.js';
 import { resizeDrawCanvas } from './drawings.js';
-import { getActiveRows, loadAllStocks, loadScreener, loadWatchlist } from './data-fetch.js';
+import { getActiveRows, loadScreener, loadWatchlist } from './data-fetch.js';
 import { loadWatchlistSections, renderList } from './list-panel.js';
 import { applyTimeframeUi, closeModuleMenu } from './chart-controller.js';
 import { loadIndicesSectors } from './indices-sectors.js';
@@ -115,11 +115,11 @@ export function setActiveModule(modKey, { updateUrl = true } = {}) {
         })
         .catch(() => { });
     const savedListTab = localStorage.getItem('cr_active_list_tab');
-    state.activeListTab = (savedListTab === 'watchlist' || savedListTab === 'screener' || savedListTab === 'all-stocks' || savedListTab === 'indices-sectors')
+    state.activeListTab = (savedListTab === 'watchlist' || savedListTab === 'screener' || savedListTab === 'indices-sectors')
         ? savedListTab
         : 'screener';
     const savedTab = localStorage.getItem('cr_active_tab');
-    const initialTab = (savedTab === 'watchlist' || savedTab === 'screener' || savedTab === 'all-stocks' || savedTab === 'indices-sectors' || savedTab === 'drawings' || savedTab === 'fetching')
+    const initialTab = (savedTab === 'watchlist' || savedTab === 'screener' || savedTab === 'indices-sectors' || savedTab === 'drawings' || savedTab === 'fetching')
         ? savedTab
         : 'screener';
     applyTabUi(initialTab);
@@ -133,7 +133,6 @@ export function setActiveModule(modKey, { updateUrl = true } = {}) {
 
     state.screenerSymbol = localStorage.getItem('cr_screener_symbol');
     state.watchlistSymbol = localStorage.getItem('cr_watchlist_symbol');
-    state.allStocksSymbol = localStorage.getItem('cr_all_stocks_symbol');
     state.indicesSectorsSymbol = localStorage.getItem('cr_indices_sectors_symbol');
     const initRoute = parseRouteFromLocation();
     const savedSymbol = initRoute.symbol || localStorage.getItem('cr_active_symbol');
@@ -148,7 +147,6 @@ export function setActiveModule(modKey, { updateUrl = true } = {}) {
 
     const watchlistPromise = Promise.all([loadWatchlist(), loadWatchlistSections()]);
     const screenerPromise = loadScreener();
-    const allStocksPromise = loadAllStocks();
     loadBatchFetchQueue();
     loadDrawingHistory();
     loadSyncLogs();
@@ -160,8 +158,6 @@ export function setActiveModule(modKey, { updateUrl = true } = {}) {
         await watchlistPromise;
     } else if (initialTab === 'screener') {
         await screenerPromise;
-    } else if (initialTab === 'all-stocks') {
-        await allStocksPromise;
     }
 
     pollSyncStatus();

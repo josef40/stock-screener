@@ -1797,12 +1797,8 @@ body.non-charting-mode .chart-stage::after {
 }
 
 #tab-watchlist,
-#tab-all-stocks {
+#tab-indices-sectors {
     border-right: 1px solid var(--border);
-}
-
-#tab-drawings {
-    grid-column: 1 / -1;
 }
 
 .tab-btn:nth-child(n+3) {

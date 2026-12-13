@@ -1,6 +1,6 @@
 import { ctx, el, state } from './state.js';
 import { renderDrawings } from './drawings.js';
-import { fetchChartData, loadAllStocks, loadScreener, loadWatchlist } from './data-fetch.js';
+import { fetchChartData, loadScreener, loadWatchlist } from './data-fetch.js';
 import { loadWatchlistSections, renderList } from './list-panel.js';
 import { hideChartNotice, isTimeframeFetched, renderChart, showChartNotice, updateHeader, updateTimeframeFetchedIndicators } from './chart-controller.js';
 import { loadIndicesSectors } from './indices-sectors.js';
@@ -782,7 +782,7 @@ if (el.btnBackupRestore) {
             state.chartDailyCache.clear();
             state.chart15mCache.clear();
             state.chart1mCache.clear();
-            await Promise.all([loadScreener(), loadAllStocks(), loadWatchlist(), loadChartAvailability()]);
+            await Promise.all([loadScreener(), loadWatchlist(), loadChartAvailability()]);
             renderList();
             if (state.activeSymbol) {
                 openSymbolChart(state.activeSymbol);
@@ -817,7 +817,7 @@ if (el.btnClearDb) {
             localStorage.removeItem('cr_watchlist_sections');
             localStorage.removeItem('cr_batch_fetch_queue');
             renderDrawings();
-            await Promise.all([loadWatchlist(), loadWatchlistSections(), loadBatchFetchQueue(), loadScreener(), loadAllStocks(), loadDrawingHistory(), loadSyncLogs(), loadChartAvailability(), loadBackupStatus()]);
+            await Promise.all([loadWatchlist(), loadWatchlistSections(), loadBatchFetchQueue(), loadScreener(), loadDrawingHistory(), loadSyncLogs(), loadChartAvailability(), loadBackupStatus()]);
             pollAllStocksFetchStatus();
         } finally {
             el.btnClearDb.disabled = false;

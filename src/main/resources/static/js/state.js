@@ -1,9 +1,8 @@
 export const state = {
-    activeTab: 'screener', // 'watchlist' | 'screener' | 'all-stocks' | 'indices-sectors' | 'logs' | 'drawings' | 'fetching'
-    activeListTab: 'screener', // 'watchlist' | 'screener' | 'all-stocks' | 'indices-sectors'
+    activeTab: 'screener', // 'watchlist' | 'screener' | 'indices-sectors' | 'logs' | 'drawings' | 'fetching'
+    activeListTab: 'screener', // 'watchlist' | 'screener' | 'indices-sectors'
     screenerRows: [],
     watchlistRows: [],
-    allStocksRows: [],
     indicesSectorsRows: [],
     watchlistSections: [], // [{ id, title, collapsed, index }]
     multiSelectedIndices: new Set(),
@@ -12,7 +11,6 @@ export const state = {
     activeSymbol: null,
     screenerSymbol: null,
     watchlistSymbol: null,
-    allStocksSymbol: null,
     indicesSectorsSymbol: null,
     timeframe: ['M', 'W', 'D', 'H', '15m', '1m'].includes(localStorage.getItem('cr_timeframe')) ? localStorage.getItem('cr_timeframe') : 'H',
     chartCache: new Map(), // symbol -> ChartResponse (Hourly)
@@ -78,7 +76,6 @@ export const el = {
 
     tabWatchlist: document.getElementById('tab-watchlist'),
     tabScreener: document.getElementById('tab-screener'),
-    tabAllStocks: document.getElementById('tab-all-stocks'),
     tabIndicesSectors: document.getElementById('tab-indices-sectors'),
     tabLogs: document.getElementById('tab-logs'),
     tabDrawings: document.getElementById('tab-drawings'),
@@ -86,7 +83,6 @@ export const el = {
     tabFetchingLabel: document.getElementById('tab-fetching-label'),
     watchlistCount: document.getElementById('watchlist-count'),
     screenerCount: document.getElementById('screener-count'),
-    allStocksCount: document.getElementById('all-stocks-count'),
     indicesSectorsCount: document.getElementById('indices-sectors-count'),
     logsCount: document.getElementById('logs-count'),
     drawingsCount: document.getElementById('drawings-count'),
@@ -112,8 +108,6 @@ export const el = {
     btnBatchFetchClear: document.getElementById('btn-batch-fetch-clear'),
     screenerFilters: document.getElementById('screener-filters'),
     btnScreenerFiltersToggle: document.getElementById('btn-screener-filters-toggle'),
-    allStocksInfo: document.getElementById('all-stocks-info'),
-    btnGoFetchingTab: document.getElementById('btn-go-fetching-tab'),
     btnUnmarkAll: document.getElementById('btn-unmark-all'),
     btnClearColors: document.getElementById('btn-clear-colors'),
     btnClearWatchlist: document.getElementById('btn-clear-watchlist'),

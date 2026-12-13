@@ -119,7 +119,6 @@ export function updateHeader(row, data) {
     if (el.hdrExchange) {
         const stockMatch = sym
             ? (state.screenerRows.find(r => r.symbol === sym)
-                || state.allStocksRows.find(r => r.symbol === sym)
                 || state.watchlistRows.find(r => r.symbol === sym))
             : null;
         const rawEx = data?.exchange || row?.exchange || stockMatch?.exchange || '';
@@ -489,9 +488,6 @@ export async function selectIndex(index) {
     } else if (state.activeTab === 'watchlist') {
         state.watchlistSymbol = row.symbol;
         localStorage.setItem('cr_watchlist_symbol', row.symbol);
-    } else if (state.activeTab === 'all-stocks') {
-        state.allStocksSymbol = row.symbol;
-        localStorage.setItem('cr_all_stocks_symbol', row.symbol);
     } else if (state.activeTab === 'indices-sectors') {
         state.indicesSectorsSymbol = row.symbol;
         localStorage.setItem('cr_indices_sectors_symbol', row.symbol);
@@ -667,15 +663,13 @@ export async function toggleWatchlist(symbol) {
     if (!symbol) return;
 
     const screenerMatch = state.screenerRows.find(r => r.symbol === symbol);
-    const allStocksMatch = state.allStocksRows.find(r => r.symbol === symbol);
     const indicesSectorsMatch = state.indicesSectorsRows.find(r => r.symbol === symbol);
     const watchlistMatch = state.watchlistRows.find(r => r.symbol === symbol);
-    const currentlyMarked = Boolean(screenerMatch?.inWatchlist ?? allStocksMatch?.inWatchlist ?? indicesSectorsMatch?.inWatchlist ?? watchlistMatch);
+    const currentlyMarked = Boolean(screenerMatch?.inWatchlist ?? indicesSectorsMatch?.inWatchlist ?? watchlistMatch);
     const nextMarked = !currentlyMarked;
 
     // 1. Update in-memory state immediately
     if (screenerMatch) screenerMatch.inWatchlist = nextMarked;
-    if (allStocksMatch) allStocksMatch.inWatchlist = nextMarked;
     if (indicesSectorsMatch) indicesSectorsMatch.inWatchlist = nextMarked;
     if (state.chartCache.has(symbol)) {
         state.chartCache.get(symbol).inWatchlist = nextMarked;

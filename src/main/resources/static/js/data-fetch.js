@@ -16,14 +16,12 @@ export class NoCallsError extends Error {
 
 export function getActiveRows() {
     if (state.activeTab === 'watchlist') return state.watchlistRows;
-    if (state.activeTab === 'all-stocks') return state.allStocksRows;
     if (state.activeTab === 'indices-sectors') return state.indicesSectorsRows;
     return state.screenerRows;
 }
 
 export function getTabSymbol(tab) {
     if (tab === 'watchlist') return state.watchlistSymbol;
-    if (tab === 'all-stocks') return state.allStocksSymbol;
     if (tab === 'indices-sectors') return state.indicesSectorsSymbol;
     return state.screenerSymbol;
 }
@@ -97,25 +95,6 @@ export async function loadWatchlist(refreshActive = false) {
         syncListSelection(state.watchlistRows, refreshActive);
     } else if (state.activeTab === 'indices-sectors') {
         renderList();
-    }
-}
-
-export async function loadAllStocks(refreshActive = false) {
-    const res = await fetch('/api/stocks');
-    if (!res.ok) return;
-    state.allStocksRows = await res.json();
-    if (el.allStocksCount) {
-        el.allStocksCount.textContent = state.allStocksRows.length;
-    }
-    if (refreshActive) {
-        state.allStocksSymbol = null;
-        localStorage.removeItem('cr_all_stocks_symbol');
-    }
-    if (state.activeTab === 'all-stocks') {
-        syncListSelection(state.allStocksRows, refreshActive);
-    }
-    if (state.activeSymbol) {
-        updateHeader({ symbol: state.activeSymbol });
     }
 }
 
