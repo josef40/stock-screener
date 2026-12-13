@@ -422,7 +422,27 @@ export function logicalToTimestamp(logical) {
 
 let chartPushedLeft = false;
 let pushedLeftPrevScrollPos = 12;
+ctx.lockChartPos = localStorage.getItem('cr_lock_pos') === 'true';
 ctx.lockChartZoom = localStorage.getItem('cr_lock_zoom') === 'true';
+
+function applyLockPosUi(locked) {
+    ctx.lockChartPos = locked;
+    if (!el.btnChartLockPos) return;
+    el.btnChartLockPos.classList.toggle('active', locked);
+    el.btnChartLockPos.setAttribute('aria-pressed', locked ? 'true' : 'false');
+    el.btnChartLockPos.title = locked
+        ? 'Position locked when switching stocks (click to unlock)'
+        : 'Keep chart position when switching stocks';
+}
+applyLockPosUi(ctx.lockChartPos);
+
+if (el.btnChartLockPos) {
+    el.btnChartLockPos.addEventListener('click', () => {
+        const next = !ctx.lockChartPos;
+        localStorage.setItem('cr_lock_pos', String(next));
+        applyLockPosUi(next);
+    });
+}
 
 function applyLockZoomUi(locked) {
     ctx.lockChartZoom = locked;
@@ -458,6 +478,9 @@ export function resetChartView(options) {
     const preserveZoom = (options && typeof options.preserveZoom === 'boolean')
         ? options.preserveZoom
         : ctx.lockChartZoom;
+    const preservePosition = options && options.preservePosition === true
+        && typeof options.scrollPosition === 'number'
+        && Number.isFinite(options.scrollPosition);
     ctx.ignoreRangeChange = true;
     const targetSpacing = preserveZoom
         ? zoomStepToBarSpacing(currentZoomStep)
@@ -469,15 +492,18 @@ export function resetChartView(options) {
     renderZoomStepUi(currentZoomStep);
     candleSeries.priceScale().applyOptions({ autoScale: true });
     const gapScale = targetSpacing < DEFAULT_BAR_SPACING ? (DEFAULT_BAR_SPACING / targetSpacing) : 1;
-    if (preservePushLeft && chartPushedLeft) {
-        pushedLeftPrevScrollPos = 12 * gapScale;
+    const defaultPos = 12 * gapScale;
+    if (preservePosition) {
+        chart.timeScale().scrollToPosition(options.scrollPosition, false);
+    } else if (preservePushLeft && chartPushedLeft) {
+        pushedLeftPrevScrollPos = defaultPos;
         chart.timeScale().scrollToPosition(24 * gapScale, false);
     } else {
-        chart.timeScale().scrollToPosition(12 * gapScale, false);
+        chart.timeScale().scrollToPosition(defaultPos, false);
         setChartPushedLeftUi(false);
     }
     if (el.btnChartReset) {
-        el.btnChartReset.disabled = true;
+        el.btnChartReset.disabled = !(preservePosition && Math.abs(options.scrollPosition - defaultPos) > 0.25);
     }
     requestAnimationFrame(() => {
         ctx.ignoreRangeChange = false;

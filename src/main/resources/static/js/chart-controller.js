@@ -1,5 +1,5 @@
 import { ctx, el, state } from './state.js';
-import { candleSeries, computeChartTimeMeta, computeLodSegments, computeSmaData, maSeriesList, resetChartView, syncOverlayRightOffset, updateSizeCalculator, updateVolumeStats, volumeAvgSeries, volumeSeries } from './chart-core.js';
+import { candleSeries, chart, computeChartTimeMeta, computeLodSegments, computeSmaData, maSeriesList, resetChartView, syncOverlayRightOffset, updateSizeCalculator, updateVolumeStats, volumeAvgSeries, volumeSeries } from './chart-core.js';
 import { loadDrawings, renderDrawings, updateCandleHlPill } from './drawings.js';
 import { NoCallsError, fetchChartData, formatPct, getActiveRows, getCacheForTimeframe, getCustomChartPayload, getFetchEndpoint, prefetchNeighbors } from './data-fetch.js';
 import { renderList, updateNavPosition } from './list-panel.js';
@@ -581,6 +581,7 @@ export function renderChart(row, data) {
         return;
     }
 
+    const prevScrollPos = ctx.hasChartData ? chart.timeScale().scrollPosition() : null;
     ctx.hasChartData = true;
     ctx.activeChartPrice = bars[bars.length - 1].close;
     updateSizeCalculator();
@@ -647,7 +648,12 @@ export function renderChart(row, data) {
 
     volumeAvgSeries.setData(avgLineData);
     updateVolumeStats(bars.length - 1);
-    resetChartView({ preservePushLeft: true, preserveZoom: ctx.lockChartZoom });
+    resetChartView({
+        preservePushLeft: true,
+        preserveZoom: ctx.lockChartZoom,
+        preservePosition: ctx.lockChartPos,
+        scrollPosition: prevScrollPos,
+    });
     requestAnimationFrame(syncOverlayRightOffset);
     loadDrawings(row.symbol);
 }
