@@ -257,11 +257,12 @@
 .module-menu {
     position: absolute;
     top: 100%;
-    left: 0;
+    left: -1px;
     width: 300px;
     z-index: 60;
     background: #131c31;
     border: 1px solid var(--border);
+    border-right: none;
     border-radius: 0;
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
     padding: 0;
@@ -384,7 +385,7 @@
     width: 300px;
     z-index: 70;
     background: transparent;
-    border-left-color: transparent;
+    border-bottom: 1px solid var(--border);
 }
 
 .side-panel.non-charting-mode .module-switcher:not(.open),
