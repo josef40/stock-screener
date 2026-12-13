@@ -581,7 +581,11 @@ export function renderChart(row, data) {
         return;
     }
 
-    const prevScrollPos = ctx.hasChartData ? chart.timeScale().scrollPosition() : null;
+    let prevScrollPos = ctx.hasChartData ? chart.timeScale().scrollPosition() : null;
+    if (prevScrollPos === null && ctx.lockChartPos) {
+        const savedPos = Number(localStorage.getItem('cr_scroll_pos'));
+        if (Number.isFinite(savedPos)) prevScrollPos = savedPos;
+    }
     ctx.hasChartData = true;
     ctx.activeChartPrice = bars[bars.length - 1].close;
     updateSizeCalculator();

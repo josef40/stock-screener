@@ -440,6 +440,11 @@ if (el.btnChartLockPos) {
     el.btnChartLockPos.addEventListener('click', () => {
         const next = !ctx.lockChartPos;
         localStorage.setItem('cr_lock_pos', String(next));
+        if (next && ctx.hasChartData) {
+            localStorage.setItem('cr_scroll_pos', String(chart.timeScale().scrollPosition()));
+        } else if (!next) {
+            localStorage.removeItem('cr_scroll_pos');
+        }
         applyLockPosUi(next);
     });
 }
@@ -460,6 +465,11 @@ if (el.btnChartLockZoom) {
     el.btnChartLockZoom.addEventListener('click', () => {
         const next = !ctx.lockChartZoom;
         localStorage.setItem('cr_lock_zoom', String(next));
+        if (next) {
+            localStorage.setItem('cr_zoom_step', String(currentZoomStep));
+        } else {
+            localStorage.removeItem('cr_zoom_step');
+        }
         applyLockZoomUi(next);
     });
 }
@@ -488,11 +498,14 @@ export function resetChartView(options) {
     if (!preserveZoom) {
         currentZoomStep = 0;
     }
+    if (ctx.lockChartZoom) {
+        localStorage.setItem('cr_zoom_step', String(currentZoomStep));
+    }
     chart.timeScale().applyOptions({ barSpacing: targetSpacing });
     renderZoomStepUi(currentZoomStep);
     candleSeries.priceScale().applyOptions({ autoScale: true });
     const gapScale = targetSpacing < DEFAULT_BAR_SPACING ? (DEFAULT_BAR_SPACING / targetSpacing) : 1;
-    const defaultPos = 12 * gapScale;
+    const defaultPos = 14 * gapScale;
     if (preservePosition) {
         chart.timeScale().scrollToPosition(options.scrollPosition, false);
     } else if (preservePushLeft && chartPushedLeft) {
@@ -538,7 +551,10 @@ const MAX_BAR_SPACING = 110;
 const ZOOM_STEP_PCT = 0.15; // 15% per scroll
 const MIN_ZOOM_STEP = -20;
 const MAX_ZOOM_STEP = 20;
-let currentZoomStep = 0;
+const savedZoomStep = ctx.lockChartZoom ? Number(localStorage.getItem('cr_zoom_step')) : 0;
+let currentZoomStep = Number.isFinite(savedZoomStep)
+    ? Math.max(MIN_ZOOM_STEP, Math.min(MAX_ZOOM_STEP, Math.round(savedZoomStep)))
+    : 0;
 
 function zoomStepToBarSpacing(step) {
     const raw = DEFAULT_BAR_SPACING * Math.pow(1 + ZOOM_STEP_PCT, step);
@@ -550,7 +566,7 @@ function renderZoomStepUi(step = currentZoomStep) {
         el.chartZoomStepVal.textContent = step > 0 ? `+${step}` : String(step);
     }
 }
-renderZoomStepUi(0);
+renderZoomStepUi(currentZoomStep);
 
 function handleChartWheel(e) {
     if (!ctx.hasChartData || e.deltaY === 0) return;
@@ -563,6 +579,9 @@ function handleChartWheel(e) {
     if (nextStep === currentZoomStep) return;
 
     currentZoomStep = nextStep;
+    if (ctx.lockChartZoom) {
+        localStorage.setItem('cr_zoom_step', String(currentZoomStep));
+    }
     const nextSpacing = zoomStepToBarSpacing(currentZoomStep);
     const nextRightPos = rightPos > 0 ? rightPos * (currentSpacing / nextSpacing) : rightPos;
     ts.applyOptions({ barSpacing: nextSpacing });
@@ -598,8 +617,11 @@ export function syncOverlayRightOffset() {
 }
 
 chart.timeScale().subscribeVisibleLogicalRangeChange((range) => {
-    if (!ctx.ignoreRangeChange && ctx.hasChartData && state.activeSymbol && el.btnChartReset) {
-        el.btnChartReset.disabled = false;
+    if (!ctx.ignoreRangeChange && ctx.hasChartData && state.activeSymbol) {
+        if (el.btnChartReset) el.btnChartReset.disabled = false;
+        if (ctx.lockChartPos) {
+            localStorage.setItem('cr_scroll_pos', String(chart.timeScale().scrollPosition()));
+        }
     }
     if (range) {
         volumeChart.timeScale().setVisibleLogicalRange(range);
