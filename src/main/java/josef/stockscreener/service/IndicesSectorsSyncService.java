@@ -29,7 +29,6 @@ import java.util.stream.Collectors;
 public class IndicesSectorsSyncService {
 
     public static final List<String> SYMBOLS = List.of(
-        "SPY", "QQQ", "IWM",
         "XLK", "XLC", "XLV", "XLY", "XLP", "XLF", "XLRE", "XLE", "XLB", "XLU", "XLI"
     );
 

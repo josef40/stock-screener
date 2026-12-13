@@ -6,12 +6,6 @@ import { updateMarketSignal } from './sync-ui.js';
 import { openSymbolChart } from './fetching.js';
 import { setActiveModule } from './main.js';
 
-export const MARKET_INDICES = [
-    { symbol: 'SPY', name: 'S&P 500 ETF', description: 'Tracks the 500 largest US large-cap companies.' },
-    { symbol: 'QQQ', name: 'Nasdaq-100 ETF', description: 'Tracks the 100 largest non-financial Nasdaq companies.' },
-    { symbol: 'IWM', name: 'Russell 2000 ETF', description: 'Tracks 2,000 US small-cap companies.' },
-];
-
 export const MARKET_SECTORS = [
     { symbol: 'XLK', name: 'Information Technology', description: 'Software, hardware, semiconductors, and IT services.' },
     { symbol: 'XLC', name: 'Communication Services', description: 'Telecom carriers, media, entertainment, and interactive media.' },
@@ -27,7 +21,7 @@ export const MARKET_SECTORS = [
 ];
 
 export const CUSTOM_INDICES = [
-    { symbol: 'DI', isCustom: true, name: 'Dinson Index' },
+    { symbol: 'DI', isCustom: true, name: 'Custom Index' },
 ];
 
 const savedIsColors = loadIndicesSectorsColors();
@@ -47,7 +41,7 @@ state.indicesSectorsRows = [
             color: VALID_SAVED_COLORS.has(c) ? c : null,
         };
     }),
-    ...[...MARKET_INDICES, ...MARKET_SECTORS].map(item => {
+    ...MARKET_SECTORS.map(item => {
         const c = savedIsColors[item.symbol];
         return {
             symbol: item.symbol,
@@ -96,75 +90,6 @@ const indicesSectorsMaVis = (() => {
     }
     return { 10: false, 20: false, 50: true, 200: false };
 })();
-let indicesSectorsDrawMode = false;
-const isDrawingsMap = (() => {
-    try {
-        const raw = JSON.parse(localStorage.getItem('cr_is_drawings') || '{}');
-        return raw && typeof raw === 'object' ? raw : {};
-    } catch {
-        return {};
-    }
-})();
-
-function saveIsDrawings() {
-    localStorage.setItem('cr_is_drawings', JSON.stringify(isDrawingsMap));
-}
-
-function redrawIsCanvas(sym) {
-    const entry = indicesSectorsChartMap.get(sym);
-    if (!entry || !entry.canvas) return;
-    const { canvas, chartEl } = entry;
-    const w = chartEl.clientWidth;
-    const h = chartEl.clientHeight;
-    if (w <= 0 || h <= 0) return;
-    if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
-    }
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, w, h);
-    const strokes = isDrawingsMap[sym];
-    if (!Array.isArray(strokes) || strokes.length === 0) return;
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 1.6;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    for (const stroke of strokes) {
-        if (!Array.isArray(stroke) || stroke.length === 0) continue;
-        ctx.beginPath();
-        stroke.forEach((pt, idx) => {
-            const x = pt.nx * w;
-            const y = pt.ny * h;
-            if (idx === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-        });
-        if (stroke.length === 1) {
-            ctx.lineTo(stroke[0].nx * w + 0.5, stroke[0].ny * h + 0.5);
-        }
-        ctx.stroke();
-    }
-}
-
-if (el.btnIsDrawToggle) {
-    el.btnIsDrawToggle.addEventListener('click', () => {
-        indicesSectorsDrawMode = !indicesSectorsDrawMode;
-        el.btnIsDrawToggle.classList.toggle('active', indicesSectorsDrawMode);
-        if (el.indicesSectorsView) {
-            el.indicesSectorsView.classList.toggle('draw-mode', indicesSectorsDrawMode);
-        }
-    });
-}
-
-if (el.btnIsClearDrawings) {
-    el.btnIsClearDrawings.addEventListener('click', () => {
-        Object.keys(isDrawingsMap).forEach(k => delete isDrawingsMap[k]);
-        saveIsDrawings();
-        for (const sym of indicesSectorsChartMap.keys()) {
-            redrawIsCanvas(sym);
-        }
-    });
-}
-
 function applyIndicesSectorsMaVisibility() {
     const group = document.getElementById('is-ma-toggle-group');
     if (group) {
@@ -236,30 +161,8 @@ if (el.isDaysToggle) {
     });
 }
 
-if (el.btnIsRefToggle && el.isRefBox) {
-    el.isRefBox.classList.add('collapsed');
-    el.btnIsRefToggle.addEventListener('click', () => {
-        el.isRefBox.classList.toggle('collapsed');
-    });
-}
-
 function ensureIndicesSectorsGridBuilt() {
-    if (!el.indicesGrid || !el.sectorsGrid || indicesSectorsChartMap.size > 0) return;
-
-    if (el.isRefTbody) {
-        const renderRows = (items) => items.map(item =>
-            `<tr>` +
-            `<td class="is-ref-sym">${item.symbol}</td>` +
-            `<td class="is-ref-title">${item.name}</td>` +
-            `<td>${item.description}</td>` +
-            `</tr>`
-        ).join('');
-        el.isRefTbody.innerHTML =
-            `<tr class="is-ref-group-row"><td colspan="3">Major Market Indices</td></tr>` +
-            renderRows(MARKET_INDICES) +
-            `<tr class="is-ref-group-row"><td colspan="3">Sectors</td></tr>` +
-            renderRows(MARKET_SECTORS);
-    }
+    if (!el.sectorsGrid || indicesSectorsChartMap.size > 0) return;
 
     const buildGroup = (items, container) => {
         container.innerHTML = '';
@@ -289,10 +192,6 @@ function ensureIndicesSectorsGridBuilt() {
             const chartEl = document.createElement('div');
             chartEl.className = 'is-card-chart';
 
-            const drawCanvas = document.createElement('canvas');
-            drawCanvas.className = 'is-draw-canvas';
-            chartEl.appendChild(drawCanvas);
-
             const hoverDateEl = document.createElement('span');
             hoverDateEl.className = 'is-hover-date hidden';
             chartEl.appendChild(hoverDateEl);
@@ -300,41 +199,6 @@ function ensureIndicesSectorsGridBuilt() {
             const daysEl = document.createElement('span');
             daysEl.className = 'is-chart-days hidden';
             chartEl.appendChild(daysEl);
-
-            let activeIsStroke = null;
-            drawCanvas.addEventListener('pointerdown', (e) => {
-                if (!indicesSectorsDrawMode || e.button !== 0) return;
-                e.preventDefault();
-                drawCanvas.setPointerCapture(e.pointerId);
-                const rect = drawCanvas.getBoundingClientRect();
-                if (rect.width <= 0 || rect.height <= 0) return;
-                activeIsStroke = [{
-                    nx: (e.clientX - rect.left) / rect.width,
-                    ny: (e.clientY - rect.top) / rect.height,
-                }];
-                if (!Array.isArray(isDrawingsMap[item.symbol])) {
-                    isDrawingsMap[item.symbol] = [];
-                }
-                isDrawingsMap[item.symbol].push(activeIsStroke);
-                redrawIsCanvas(item.symbol);
-            });
-            drawCanvas.addEventListener('pointermove', (e) => {
-                if (!activeIsStroke) return;
-                const rect = drawCanvas.getBoundingClientRect();
-                if (rect.width <= 0 || rect.height <= 0) return;
-                activeIsStroke.push({
-                    nx: Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
-                    ny: Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height)),
-                });
-                redrawIsCanvas(item.symbol);
-            });
-            const finishIsStroke = () => {
-                if (!activeIsStroke) return;
-                activeIsStroke = null;
-                saveIsDrawings();
-            };
-            drawCanvas.addEventListener('pointerup', finishIsStroke);
-            drawCanvas.addEventListener('pointercancel', finishIsStroke);
 
             card.append(head, chartEl);
             container.appendChild(card);
@@ -397,7 +261,6 @@ function ensureIndicesSectorsGridBuilt() {
                     width: chartEl.clientWidth,
                     height: chartEl.clientHeight,
                 });
-                redrawIsCanvas(item.symbol);
             });
             ro.observe(chartEl);
 
@@ -417,7 +280,7 @@ function ensureIndicesSectorsGridBuilt() {
                     }
 
                     for (const [otherSym, other] of indicesSectorsChartMap.entries()) {
-                        if (otherSym === item.symbol) continue;
+                        if (otherSym === item.symbol || other.chartEl.clientWidth <= 0) continue;
                         if (!hasPoint || !indicesSectorsSyncCross) {
                             other.chart.clearCrosshairPosition();
                             continue;
@@ -440,11 +303,9 @@ function ensureIndicesSectorsGridBuilt() {
                 maSeriesList,
                 chartEl,
                 daysEl,
-                canvas: drawCanvas,
                 isCustom: Boolean(item.isCustom),
                 barByTime: new Map(),
             });
-            requestAnimationFrame(() => redrawIsCanvas(item.symbol));
         }
     };
 
@@ -452,7 +313,6 @@ function ensureIndicesSectorsGridBuilt() {
     if (customGridEl) {
         buildGroup(CUSTOM_INDICES, customGridEl);
     }
-    buildGroup(MARKET_INDICES, el.indicesGrid);
     buildGroup(MARKET_SECTORS, el.sectorsGrid);
 }
 
@@ -583,7 +443,7 @@ async function loadCustomIndexMovers() {
         panel.classList.toggle('open', open);
         btn.classList.toggle('open', open);
         btn.setAttribute('aria-expanded', String(open));
-        btn.title = open ? 'Collapse Top 100 Most Liquid' : 'Expand Top 100 Most Liquid';
+        btn.title = open ? 'Collapse Top 20 Most Liquid' : 'Expand Top 20 Most Liquid';
     };
     let isOpen = localStorage.getItem('cr_is_di_movers_open') === 'true';
     applyOpen(isOpen);

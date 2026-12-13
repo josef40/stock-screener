@@ -93,7 +93,7 @@ export function updateMarketSignal() {
         return;
     }
 
-    const txt = `Dinson Index (${diSig.dateStr}): ${diSig.close.toFixed(2)} vs 50 MA ${diSig.sma50.toFixed(2)} (${diSig.isBull ? 'Above' : 'Below'})`;
+    const txt = `Custom Index (${diSig.dateStr}): ${diSig.close.toFixed(2)} vs 50 MA ${diSig.sma50.toFixed(2)} (${diSig.isBull ? 'Above' : 'Below'})`;
     if (el.marketSignalDotDi) {
         el.marketSignalDotDi.className = `market-signal-dot ${diSig.isBull ? 'bull' : 'bear'}`;
         el.marketSignalDotDi.title = txt;
@@ -737,12 +737,14 @@ export async function pollSyncStatus() {
             state.chartCache.clear();
             await Promise.all([loadWatchlist(true), loadScreener(true)]);
             pollAllStocksFetchStatus();
-            if (localStorage.getItem('cr_active_module') === 'indices-sectors') {
+            const activeMod = localStorage.getItem('cr_active_module');
+            if (activeMod === 'dinson-index' || activeMod === 'sectors') {
                 loadIndicesSectors();
             }
         } else if (isMarketRunning && (s.dailyDaysFetched ?? 0) !== lastMarketDaysFetched) {
             lastMarketDaysFetched = s.dailyDaysFetched ?? 0;
-            if (localStorage.getItem('cr_active_module') === 'indices-sectors') {
+            const activeMod = localStorage.getItem('cr_active_module');
+            if (activeMod === 'dinson-index' || activeMod === 'sectors') {
                 loadIndicesSectors();
             }
         } else if (hourlyProgressed && state.activeTab !== 'logs' && state.selectedIndex >= 0 && state.activeSymbol) {

@@ -1,7 +1,7 @@
 import { ctx, el, state } from './state.js';
 import { renderList } from './list-panel.js';
 import { clearChart, selectIndex, setHeaderFetchStatus, stopFetchWaitTimer, updateHeader } from './chart-controller.js';
-import { MARKET_INDICES, MARKET_SECTORS, customWickScale, ensureIndicesSectorsDataLoaded, scaleCustomWicks } from './indices-sectors.js';
+import { MARKET_SECTORS, customWickScale, ensureIndicesSectorsDataLoaded, scaleCustomWicks } from './indices-sectors.js';
 import { pollSyncStatus, restoreListScroll } from './sync-ui.js';
 
 // --- Helpers ---
@@ -157,7 +157,7 @@ export function getCustomChartPayload(symbol) {
     const bars = (state.timeframe === 'W' || state.timeframe === 'M')
         ? aggregateDailyBars(dailyBars, state.timeframe)
         : dailyBars;
-    return { symbol, name: 'Dinson Index', bars };
+    return { symbol, name: 'Custom Index', bars };
 }
 
 export async function fetchChartData(symbol, signal, { prefetch = false } = {}) {
@@ -180,7 +180,7 @@ export async function fetchChartData(symbol, signal, { prefetch = false } = {}) 
         && ctx.indicesSectorsRawData[symbol].length > 0) {
         const dailyBars = ctx.indicesSectorsRawData[symbol];
         const bars = (tf === 'W' || tf === 'M') ? aggregateDailyBars(dailyBars, tf) : dailyBars;
-        const meta = [...MARKET_INDICES, ...MARKET_SECTORS].find(m => m.symbol === symbol);
+        const meta = MARKET_SECTORS.find(m => m.symbol === symbol);
         return { symbol, name: meta?.name || symbol, bars };
     }
 

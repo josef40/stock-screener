@@ -196,28 +196,8 @@
                 </div>
                 <div id="indices-sectors-view" class="indices-sectors-view hidden">
                     <div class="is-scroll-wrap">
-                        <div class="is-title">Indices &amp; Sectors</div>
+                        <div class="is-title" id="is-view-title">Custom Index</div>
                         <div class="is-top-bar">
-                            <div id="is-ref-box" class="is-ref-box">
-                                <button id="btn-is-ref-toggle" class="is-ref-header" type="button" title="Show / Hide ticker descriptions">
-                                    <span>Ticker Descriptions</span>
-                                    <svg class="is-ref-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                                        <polyline points="6 9 12 15 18 9" />
-                                    </svg>
-                                </button>
-                                <div class="is-ref-table-wrap">
-                                    <table class="is-ref-table">
-                                        <thead>
-                                            <tr>
-                                                <th>Ticker</th>
-                                                <th>Title</th>
-                                                <th>Description</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="is-ref-tbody"></tbody>
-                                    </table>
-                                </div>
-                            </div>
                             <div class="is-controls-row">
                                 <div id="is-ma-toggle-group" class="is-ma-group" role="group" aria-label="Moving averages">
                                     <button type="button" class="sent-leg-item" data-ma="10" title="Toggle 10 MA"><span class="sent-leg-dot ma10"></span>10</button>
@@ -226,8 +206,6 @@
                                     <button type="button" class="sent-leg-item" data-ma="200" title="Toggle 200 MA"><span class="sent-leg-dot ma200"></span>200</button>
                                 </div>
                                 <button id="btn-is-cross-toggle" class="is-ma-btn" type="button" title="Sync crosshair across all charts (off = hovered chart only)">Cross All</button>
-                                <button id="btn-is-draw-toggle" class="is-ma-btn" type="button" title="Toggle freehand drawing on charts">Draw</button>
-                                <button id="btn-is-clear-drawings" class="is-ma-btn" type="button" title="Delete all drawings on Indices &amp; Sectors charts">Clear Drawings</button>
                                 <div id="is-days-toggle" class="days-toggle-group" role="group" aria-label="Chart days">
                                     <button type="button" class="btn-days-opt" data-days="100">100d</button>
                                     <button type="button" class="btn-days-opt" data-days="200">200d</button>
@@ -236,24 +214,18 @@
                             </div>
                         </div>
                         <div class="is-section is-section-custom">
-                            <div class="is-section-title">Custom US Indices</div>
                             <div class="is-custom-body">
                                 <div id="is-grid-custom" class="is-grid is-grid-custom"></div>
-                                <button id="btn-di-movers-toggle" class="is-movers-toggle-btn" type="button" title="Expand Top 100 Most Liquid" aria-expanded="false">
+                                <button id="btn-di-movers-toggle" class="is-movers-toggle-btn" type="button" title="Expand Top 20 Most Liquid" aria-expanded="false">
                                     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4.5 2.5 8 6 4.5 9.5"/></svg>
                                 </button>
                                 <div id="is-di-movers" class="is-movers-panel">
-                                    <div class="is-movers-head" id="is-di-movers-title">Top 100 Most Liquid</div>
+                                    <div class="is-movers-head" id="is-di-movers-title">Top 20 Most Liquid</div>
                                     <div class="is-movers-body" id="is-di-movers-body"></div>
                                 </div>
                             </div>
                         </div>
-                        <div class="is-section">
-                            <div class="is-section-title">Major Market Indices</div>
-                            <div id="indices-grid" class="is-grid is-grid-indices"></div>
-                        </div>
-                        <div class="is-section">
-                            <div class="is-section-title">Sectors</div>
+                        <div class="is-section is-section-sectors">
                             <div id="sectors-grid" class="is-grid is-grid-sectors"></div>
                         </div>
                     </div>
@@ -277,37 +249,6 @@
                     </div>
                     <div id="hol-tooltip" class="hol-tooltip hidden"></div>
                 </div>
-                <div id="insider-view" class="insider-view hidden">
-                    <div class="insider-scroll-wrap">
-                        <div class="insider-content">
-                        <div class="insider-top">
-                            <div class="insider-title-row">
-                                <div class="insider-title">Insider Activity</div>
-                                <span id="insider-status-text" class="insider-status-text">Open-market buys (Form 4)</span>
-                            </div>
-                            <button id="btn-insider-refresh" class="btn-primary btn-xs" type="button" title="Fetch latest Form 4 insider buys from SEC EDGAR">Refresh</button>
-                        </div>
-                        <div class="insider-table-wrap">
-                            <table class="insider-table">
-                                <thead>
-                                    <tr>
-                                        <th>Date / Time</th>
-                                        <th>Ticker</th>
-                                        <th>Name</th>
-                                        <th>Title</th>
-                                        <th>Price</th>
-                                        <th>% Owned</th>
-                                        <th>Bought ($)</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="insider-tbody">
-                                    <tr><td colspan="7" class="insider-empty-cell">Click Refresh to load latest Form 4 insider buys</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-                        </div>
-                    </div>
-                </div>
             </div>
         </section>
 
@@ -324,9 +265,9 @@
                     </button>
                     <div id="module-menu" class="module-menu hidden" role="listbox" aria-label="Switch module">
                         <button class="module-option active" type="button" data-module="charting" data-desc="Watchlist, Screener, Drawings &amp; Sync">Charting</button>
-                        <button class="module-option" type="button" data-module="indices-sectors" data-desc="Major market indices &amp; sector ETFs">Indices &amp; Sectors</button>
+                        <button class="module-option" type="button" data-module="dinson-index" data-desc="Dollar-volume weighted US market index">Custom Index</button>
+                        <button class="module-option" type="button" data-module="sectors" data-desc="11 US sector ETFs">Sectors</button>
                         <button class="module-option" type="button" data-module="holidays" data-desc="Market holidays &amp; early closes">Holidays</button>
-                        <button class="module-option" type="button" data-module="insider-activity" data-desc="SEC Form 4 insider buys &amp; sells">Insider Activity</button>
                     </div>
                 </div>
                 <div id="fetching-dropdown" class="fetching-dropdown">
@@ -348,7 +289,7 @@
                                 </div>
                                 <div class="fetching-section-body">
                                     <div class="fetching-sync-top fetching-auto-row">
-                                        <label class="auto-sync-toggle" title="Automatically sync Date, Data, Sectors, Screener Daily &amp; Hourly, plus the Dinson Index / Indices &amp; Sectors fills that are included below">
+                                        <label class="auto-sync-toggle" title="Automatically sync Date, Data, Sectors, Screener Daily &amp; Hourly, plus the Custom Index / Indices &amp; Sectors fills that are included below">
                                             <input type="checkbox" id="toggle-auto-sync" checked />
                                             <span class="toggle-slider"></span>
                                             <span class="toggle-label">Auto Sync</span>
@@ -394,18 +335,18 @@
 
                             <div class="fetching-section fetching-sync-box">
                                 <div class="fetching-section-header">
-                                    <span>Dinson Index</span>
+                                    <span>Custom Index</span>
                                     <span id="market-new-missing-badge" class="fetching-section-hint">Up to date</span>
                                 </div>
                                 <div class="fetching-section-body">
                                     <div class="fetching-sync-top">
-                                        <label class="auto-sync-toggle" title="Include in Auto Sync: catch up missing recent US Market daily bars (for Dinson Index) after the main sync finishes. Locked while Auto Sync is on.">
+                                        <label class="auto-sync-toggle" title="Include in Auto Sync: catch up missing recent US Market daily bars (for Custom Index) after the main sync finishes. Locked while Auto Sync is on.">
                                             <input type="checkbox" id="toggle-market-auto-sync" />
                                             <span class="toggle-slider"></span>
                                             <span class="toggle-label">Include in Auto Sync</span>
                                         </label>
                                         <div class="fetching-sync-buttons">
-                                            <button id="btn-sync-market-new" class="btn-primary btn-xs" title="Fetch missing recent US Market daily bars for Dinson Index">Sync New</button>
+                                            <button id="btn-sync-market-new" class="btn-primary btn-xs" title="Fetch missing recent US Market daily bars for Custom Index">Sync New</button>
                                         </div>
                                     </div>
                                     <div class="fetching-sync-top fetching-sync-sub">
@@ -414,7 +355,7 @@
                                             <span id="market-progress-eta" class="pane-count">Ready</span>
                                         </div>
                                         <div class="fetching-sync-buttons">
-                                            <button id="btn-sync-market" class="btn-primary btn-xs" title="Fetch all available older US Market daily bars for Dinson Index (stops at plan limit)">Sync Max</button>
+                                            <button id="btn-sync-market" class="btn-primary btn-xs" title="Fetch all available older US Market daily bars for Custom Index (stops at plan limit)">Sync Max</button>
                                             <button id="btn-sync-market-stop" class="btn-danger btn-xs hidden">Stop</button>
                                         </div>
                                     </div>
@@ -572,7 +513,7 @@
                     Screener <span id="screener-count" class="count-pill">0</span>
                 </button>
                 <button id="tab-indices-sectors" class="tab-btn" data-tab="indices-sectors">
-                    Indices &amp; Sectors <span id="indices-sectors-count" class="count-pill">14</span>
+                    Custom Index &amp; Sectors <span id="indices-sectors-count" class="count-pill">12</span>
                 </button>
                 <button id="tab-drawings" class="tab-btn" data-tab="drawings">
                     Drawing History <span id="drawings-count" class="count-pill">0</span>

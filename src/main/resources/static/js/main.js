@@ -5,7 +5,6 @@ import { loadWatchlistSections, renderList } from './list-panel.js';
 import { applyTimeframeUi, closeModuleMenu } from './chart-controller.js';
 import { loadIndicesSectors } from './indices-sectors.js';
 import { renderHolidaysCalendar, updateChartClock, updateMarketStatusPill } from './holidays.js';
-import { loadInsiderTrades } from './insider.js';
 import { applyTabUi, loadSyncLogs, pollSyncStatus, renderSyncStatusText, restoreListScroll, switchTab } from './sync-ui.js';
 import { loadBackupStatus, loadBatchFetchQueue, loadChartAvailability, loadDrawingHistory, openSymbolChart, pollAllStocksFetchStatus, pollBatchFetchStatus, pollIndicesSectorsFetchStatus, renderAllStocksFetchStatus, renderBatchFetchQueue } from './fetching.js';
 
@@ -25,11 +24,11 @@ export function parseRouteFromLocation() {
     if (first === 'holiday' || first === 'holidays') {
         return { module: 'holidays', symbol: null };
     }
-    if (first === 'indices-sectors') {
+    if (first === 'dinson-index' || first === 'sectors') {
         return { module: first, symbol: null };
     }
-    if (first === 'insider' || first === 'insider-activity') {
-        return { module: 'insider-activity', symbol: null };
+    if (first === 'indices-sectors') {
+        return { module: 'sectors', symbol: null };
     }
     if (segments.length === 1) {
         return { module: 'charting', symbol: decodeURIComponent(segments[0]).trim().toUpperCase() };
@@ -76,21 +75,25 @@ export function setActiveModule(modKey, { updateUrl = true } = {}) {
     options.forEach(opt => opt.classList.toggle('active', opt === chosen));
 
     const isCharting = key === 'charting';
-    const isIndicesSectors = key === 'indices-sectors';
+    const isDinsonIndex = key === 'dinson-index';
+    const isSectors = key === 'sectors';
+    const isMarketOverview = isDinsonIndex || isSectors;
     const isHolidays = key === 'holidays';
-    const isInsider = key === 'insider-activity';
     document.body.classList.toggle('non-charting-mode', !isCharting);
     if (el.sidePanel) el.sidePanel.classList.toggle('non-charting-mode', !isCharting);
     if (el.modulePlaceholderPane) el.modulePlaceholderPane.classList.add('hidden');
-    if (el.indicesSectorsView) el.indicesSectorsView.classList.toggle('hidden', !isIndicesSectors);
+    if (el.indicesSectorsView) {
+        el.indicesSectorsView.classList.toggle('hidden', !isMarketOverview);
+        el.indicesSectorsView.dataset.mode = isDinsonIndex ? 'dinson-index' : (isSectors ? 'sectors' : '');
+    }
+    if (el.isViewTitle && isMarketOverview) {
+        el.isViewTitle.textContent = isDinsonIndex ? 'Custom Index' : 'Sectors';
+    }
     if (el.holidaysView) el.holidaysView.classList.toggle('hidden', !isHolidays);
-    if (el.insiderView) el.insiderView.classList.toggle('hidden', !isInsider);
-    if (isIndicesSectors) {
+    if (isMarketOverview) {
         loadIndicesSectors();
     } else if (isHolidays) {
         renderHolidaysCalendar();
-    } else if (isInsider) {
-        loadInsiderTrades();
     }
     closeModuleMenu();
 }

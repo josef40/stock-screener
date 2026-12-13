@@ -158,7 +158,7 @@ public class CustomIndexService {
                 CASE WHEN total_dv > 0 THEN (weight_dv / total_dv) * 100.0 ELSE 0.0 END AS dv_share_pct
             FROM with_total
             ORDER BY weight_dv DESC
-            LIMIT 100
+            LIMIT 20
             """.formatted(dvWeightExpr);
 
         return namedJdbcTemplate.query(sql, params, (rs, rn) -> new CustomIndexMoverRow(
