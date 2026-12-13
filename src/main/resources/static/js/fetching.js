@@ -221,6 +221,9 @@ function clearBatchFetchQueue() {
     renderBatchFetchQueue();
 }
 
+let lastBatchStatus = null;
+let batchPollTimer = null;
+
 export function renderBatchFetchQueue() {
     const queue = state.batchFetchQueue;
     renderBatchStatusText();
@@ -283,9 +286,6 @@ export function renderBatchFetchQueue() {
     }
     el.batchFetchList.replaceChildren(frag);
 }
-
-let lastBatchStatus = null;
-let batchPollTimer = null;
 
 function estimateBatchTimeSec(callsNeeded, forceZeroFree = false) {
     if (callsNeeded <= 0) return 0;

@@ -100,7 +100,11 @@ export function setActiveModule(modKey, { updateUrl = true } = {}) {
 
 
 // --- Init ---
-(async function init() {
+async function init() {
+    const initModuleRoute = parseRouteFromLocation();
+    if (el.btnModuleSwitcher && el.moduleMenu) {
+        setActiveModule(initModuleRoute.module || localStorage.getItem('cr_active_module') || 'charting', { updateUrl: false });
+    }
     resizeDrawCanvas();
     applyTimeframeUi(state.timeframe);
     pollSyncStatus();
@@ -189,5 +193,6 @@ export function setActiveModule(modKey, { updateUrl = true } = {}) {
         updateChartClock();
         updateMarketStatusPill();
     }, 1000);
-})();
+}
+queueMicrotask(init);
 

@@ -132,9 +132,6 @@ if (el.btnModuleSwitcher && el.moduleMenu) {
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closeModuleMenu();
     });
-
-    const initialRoute = parseRouteFromLocation();
-    setActiveModule(initialRoute.module || localStorage.getItem('cr_active_module') || 'charting', { updateUrl: false });
 }
 
 function setSidePanelCollapsed(collapsed) {
