@@ -657,7 +657,7 @@ export function renderList() {
                 e.stopPropagation();
                 closeColorPopover();
                 const fallbackColor = isIndicesSectors ? getLastIndicesSectorsColor() : getLastWatchlistColor();
-                const targetColor = row.color === fallbackColor ? null : fallbackColor;
+                const targetColor = row.color ? null : fallbackColor;
                 applyColorToSelection(targetColor, row, sq);
             });
             sq.addEventListener('contextmenu', (e) => {

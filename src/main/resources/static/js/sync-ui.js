@@ -414,7 +414,7 @@ document.addEventListener('keydown', (e) => {
             && state.selectedIndex >= 0 && rows[state.selectedIndex]) {
             const row = rows[state.selectedIndex];
             const fallbackColor = state.activeTab === 'indices-sectors' ? getLastIndicesSectorsColor() : getLastWatchlistColor();
-            const targetColor = row.color === fallbackColor ? null : fallbackColor;
+            const targetColor = row.color ? null : fallbackColor;
             const domRow = el.tickerList.querySelector(`.ticker-row[data-index="${state.selectedIndex}"]`);
             const squareEl = domRow ? domRow.querySelector('.row-square') : null;
             applyColorToSelection(targetColor, row, squareEl);
