@@ -65,7 +65,7 @@ function updateUndoRedoButtons() {
     if (el.btnToolClear) el.btnToolClear.disabled = strokes.length === 0 && redo.length === 0;
 }
 
-function drawMeasureOverlay(ctx, ts) {
+function drawMeasureOverlay(ctx, ts, plotW, totalH) {
     if (!activeMeasure) return;
     const x1 = ts.logicalToCoordinate(activeMeasure.startL);
     const y1 = candleSeries.priceToCoordinate(activeMeasure.startP);
@@ -84,6 +84,10 @@ function drawMeasureOverlay(ctx, ts) {
     const rh = Math.abs(y2 - y1);
 
     ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, plotW, totalH - 28);
+    ctx.clip();
+
     ctx.fillStyle = fillColor;
     ctx.strokeStyle = strokeColor;
     ctx.lineWidth = 1;
@@ -115,14 +119,11 @@ function drawMeasureOverlay(ctx, ts) {
     const boxW = textW + padX * 2;
     const boxH = 22;
 
-    const dpr = window.devicePixelRatio || 1;
-    const maxW = el.drawCanvas.width / dpr;
-    const maxH = el.drawCanvas.height / dpr;
     let bx = rx + rw / 2 - boxW / 2;
-    bx = Math.max(6, Math.min(maxW - boxW - 6, bx));
+    bx = Math.max(6, Math.min(plotW - boxW - 6, bx));
     let by = isUp ? ry - boxH - 6 : ry + rh + 6;
     if (by < 6) by = ry + rh + 6;
-    if (by + boxH > maxH - 34) by = ry - boxH - 6;
+    if (by + boxH > totalH - 34) by = ry - boxH - 6;
 
     ctx.fillStyle = badgeBg;
     ctx.beginPath();
@@ -321,6 +322,10 @@ export function renderDrawings() {
                 }
                 if (pts.length === 0) continue;
 
+                g.save();
+                g.beginPath();
+                g.rect(0, 0, plotW, totalH - 28);
+                g.clip();
                 g.beginPath();
                 if (pts.length === 1) {
                     g.moveTo(pts[0].x, pts[0].y);
@@ -339,6 +344,7 @@ export function renderDrawings() {
                     g.lineTo(last.x, last.y);
                 }
                 g.stroke();
+                g.restore();
             }
         }
     }
@@ -347,7 +353,7 @@ export function renderDrawings() {
         drawHorizontalLine(g, hlineHoverPrice, plotW, totalW, totalH, true);
     }
 
-    drawMeasureOverlay(g, ts);
+    drawMeasureOverlay(g, ts, plotW, totalH);
 }
 
 export async function loadDrawings(symbol) {
