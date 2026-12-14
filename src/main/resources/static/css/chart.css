@@ -894,6 +894,13 @@ button:disabled {
     border-radius: 4px;
 }
 
+.draw-toolbar-sep {
+    width: 18px;
+    height: 1px;
+    margin: 2px 0;
+    background: var(--border);
+}
+
 .btn-draw-tool {
     width: 28px;
     height: 28px;

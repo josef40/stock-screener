@@ -1,5 +1,5 @@
 import { IS_COLORS_STORAGE_KEY, IS_LAST_COLOR_STORAGE_KEY, VALID_SAVED_COLORS, ctx, el, state } from './state.js';
-import { closeChartContextMenu } from './drawings.js';
+import { appendContextMenuCloseButton, closeChartContextMenu } from './drawings.js';
 import { getActiveRows } from './data-fetch.js';
 import { selectIndex, toggleWatchlist } from './chart-controller.js';
 import { CUSTOM_INDICES } from './indices-sectors.js';
@@ -236,11 +236,14 @@ function moveWatchlistRowsToTarget(targetType, targetKey, placeAfter) {
     commitWatchlistItems(remaining, movedRows);
 }
 
+let activeColorPopoverAnchor = null;
+
 function closeColorPopover() {
     if (activeColorPopover) {
         activeColorPopover.remove();
         activeColorPopover = null;
     }
+    activeColorPopoverAnchor = null;
 }
 
 document.addEventListener('click', closeColorPopover);
@@ -406,6 +409,7 @@ function openColorPopover(anchorEl, row, squareEl) {
     pop.style.top = `${belowPos + pop.offsetHeight <= window.innerHeight - 4 ? belowPos : Math.max(4, abovePos)}px`;
     pop.style.left = `${rect.left}px`;
     activeColorPopover = pop;
+    activeColorPopoverAnchor = anchorEl;
 }
 
 let sectionInsertArrow = null;
@@ -662,6 +666,11 @@ export function renderList() {
             sq.addEventListener('contextmenu', (e) => {
                 e.preventDefault();
                 e.stopPropagation();
+                closeChartContextMenu();
+                if (activeColorPopover && activeColorPopoverAnchor === sq) {
+                    closeColorPopover();
+                    return;
+                }
                 openColorPopover(sq, row, sq);
             });
             symWrap.appendChild(sq);
@@ -714,53 +723,7 @@ export function renderList() {
                     addToBatchFetchQueue(syms);
                 });
                 menu.appendChild(addBtn);
-
-                const clearColorsBtn = document.createElement('button');
-                clearColorsBtn.className = 'chart-context-item';
-                clearColorsBtn.textContent = 'Clear All Colors';
-                clearColorsBtn.addEventListener('click', () => {
-                    closeChartContextMenu();
-                    clearAllWatchlistColors();
-                });
-                menu.appendChild(clearColorsBtn);
-
-                document.body.appendChild(menu);
-                const maxLeft = window.innerWidth - menu.offsetWidth - 6;
-                const maxTop = window.innerHeight - menu.offsetHeight - 6;
-                menu.style.left = `${Math.max(6, Math.min(e.clientX, maxLeft))}px`;
-                menu.style.top = `${Math.max(6, Math.min(e.clientY, maxTop))}px`;
-                ctx.chartContextMenu = menu;
-            });
-        } else if (isIndicesSectors) {
-            div.addEventListener('contextmenu', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                closeChartContextMenu();
-                closeColorPopover();
-
-                const menu = document.createElement('div');
-                menu.className = 'chart-context-menu';
-
-                if (row.color) {
-                    const clearOneBtn = document.createElement('button');
-                    clearOneBtn.className = 'chart-context-item';
-                    clearOneBtn.textContent = 'Clear Color';
-                    clearOneBtn.addEventListener('click', () => {
-                        closeChartContextMenu();
-                        const sq = div.querySelector('.row-square');
-                        setRowColor(row, null, sq, true);
-                    });
-                    menu.appendChild(clearOneBtn);
-                }
-
-                const clearAllBtn = document.createElement('button');
-                clearAllBtn.className = 'chart-context-item';
-                clearAllBtn.textContent = 'Clear All Colors';
-                clearAllBtn.addEventListener('click', () => {
-                    closeChartContextMenu();
-                    clearAllIndicesSectorsColors();
-                });
-                menu.appendChild(clearAllBtn);
+                appendContextMenuCloseButton(menu);
 
                 document.body.appendChild(menu);
                 const maxLeft = window.innerWidth - menu.offsetWidth - 6;

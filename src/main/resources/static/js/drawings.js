@@ -990,6 +990,29 @@ export function closeChartContextMenu() {
     }
 }
 
+export function appendContextMenuCloseButton(menu) {
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'chart-context-item';
+    closeBtn.textContent = 'Close';
+    closeBtn.addEventListener('click', () => {
+        closeChartContextMenu();
+    });
+    menu.appendChild(closeBtn);
+    menu.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const item = e.target.closest('.chart-context-item');
+        if (item) {
+            item.click();
+        }
+    });
+}
+
+document.addEventListener('pointerdown', (e) => {
+    if (!ctx.chartContextMenu) return;
+    if (ctx.chartContextMenu.contains(e.target)) return;
+    closeChartContextMenu();
+}, true);
 document.addEventListener('click', closeChartContextMenu);
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeChartContextMenu();
@@ -1033,15 +1056,6 @@ if (chartStageEl) {
                 }
             });
             menu.appendChild(autoBtn);
-
-            const resetBtn = document.createElement('button');
-            resetBtn.className = 'chart-context-item';
-            resetBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Reset</span>`;
-            resetBtn.addEventListener('click', () => {
-                closeChartContextMenu();
-                resetChartView({ preservePushLeft: true });
-            });
-            menu.appendChild(resetBtn);
         } else if (hitDrawing && sym) {
             const delBtn = document.createElement('button');
             delBtn.className = 'chart-context-item';
@@ -1111,57 +1125,9 @@ if (chartStageEl) {
                 });
                 menu.appendChild(btn);
             }
-
-            const strokes = sym ? (state.drawingsCache.get(sym) || []) : [];
-            const redo = sym ? (state.redoCache.get(sym) || []) : [];
-
-            if (strokes.length > 0 || !drawingsVisible) {
-                const eyeBtn = document.createElement('button');
-                eyeBtn.className = 'chart-context-item';
-                const slash = drawingsVisible ? '' : '<line x1="3" y1="3" x2="21" y2="21"/>';
-                eyeBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>${slash}</svg><span>${drawingsVisible ? 'Hide Drawings' : 'Show Drawings'}</span>`;
-                eyeBtn.addEventListener('click', () => {
-                    closeChartContextMenu();
-                    toggleDrawingsVisibility();
-                });
-                menu.appendChild(eyeBtn);
-            }
-
-            if (strokes.length > 0) {
-                const undoBtn = document.createElement('button');
-                undoBtn.className = 'chart-context-item';
-                undoBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg><span>Undo (Ctrl+Z)</span>';
-                undoBtn.addEventListener('click', () => {
-                    closeChartContextMenu();
-                    undoDrawing();
-                });
-                menu.appendChild(undoBtn);
-            }
-
-            if (redo.length > 0) {
-                const redoBtn = document.createElement('button');
-                redoBtn.className = 'chart-context-item';
-                redoBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/></svg><span>Redo (Ctrl+Y)</span>';
-                redoBtn.addEventListener('click', () => {
-                    closeChartContextMenu();
-                    redoDrawing();
-                });
-                menu.appendChild(redoBtn);
-            }
-
-            if (strokes.length > 0 || redo.length > 0) {
-                const clearDrawBtn = document.createElement('button');
-                clearDrawBtn.className = 'chart-context-item';
-                clearDrawBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Clear Drawings</span>';
-                clearDrawBtn.addEventListener('click', () => {
-                    closeChartContextMenu();
-                    clearCurrentDrawings();
-                });
-                menu.appendChild(clearDrawBtn);
-            }
-
         }
 
+        appendContextMenuCloseButton(menu);
         document.body.appendChild(menu);
         const maxLeft = window.innerWidth - menu.offsetWidth - 6;
         const maxTop = window.innerHeight - menu.offsetHeight - 6;
