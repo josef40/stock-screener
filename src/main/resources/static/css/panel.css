@@ -1679,15 +1679,6 @@ body.non-charting-mode .chart-stage::after {
     background: rgba(59, 130, 246, 0.22);
 }
 
-.tab-btn.active::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border: 1px solid rgba(255, 255, 255, 0.75);
-    border-radius: 4px;
-    pointer-events: none;
-}
-
 .tab-btn.tab-fetching {
     border-top: 1px solid var(--border);
 }
