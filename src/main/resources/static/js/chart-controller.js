@@ -113,24 +113,50 @@ function formatExchangeLabel(sym, rawExchange) {
     return EXCHANGE_DISPLAY_MAP[ex] || ex;
 }
 
+const TYPE_DISPLAY_MAP = {
+    CS: 'Common',
+    ADRC: 'ADR',
+    ETF: 'ETF',
+    ETV: 'ETF',
+};
+
+function formatTypeLabel(rawType) {
+    const t = (rawType || '').trim().toUpperCase();
+    if (!t) return '';
+    return TYPE_DISPLAY_MAP[t] || t;
+}
+
 export function updateHeader(row, data) {
     const sym = row ? row.symbol : '';
     el.hdrSymbol.textContent = sym || '—';
+    const stockMatch = sym
+        ? (state.screenerRows.find(r => r.symbol === sym)
+            || state.watchlistRows.find(r => r.symbol === sym)
+            || state.indicesSectorsRows.find(r => r.symbol === sym))
+        : null;
+    const rawEx = data?.exchange || row?.exchange || stockMatch?.exchange || '';
+    const exchangeLabel = formatExchangeLabel(sym, rawEx);
     if (el.hdrExchange) {
-        const stockMatch = sym
-            ? (state.screenerRows.find(r => r.symbol === sym)
-                || state.watchlistRows.find(r => r.symbol === sym))
-            : null;
-        const rawEx = data?.exchange || row?.exchange || stockMatch?.exchange || '';
-        const label = formatExchangeLabel(sym, rawEx);
-        if (label) {
-            el.hdrExchange.textContent = label;
+        if (exchangeLabel) {
+            el.hdrExchange.textContent = exchangeLabel;
             el.hdrExchange.classList.remove('hidden');
         } else {
             el.hdrExchange.textContent = '';
             el.hdrExchange.classList.add('hidden');
         }
     }
+    const desc = sym === '?CI'
+        ? 'Custom Index'
+        : (data?.name || row?.name || stockMatch?.name || '');
+    const typeLabel = sym === '?CI'
+        ? 'Index'
+        : formatTypeLabel(data?.type || row?.type || stockMatch?.type || '');
+    if (el.sptTicker) el.sptTicker.textContent = sym || '—';
+    if (el.sptDesc) {
+        el.sptDesc.textContent = desc || '—';
+        el.sptDesc.title = desc || '';
+    }
+    if (el.sptType) el.sptType.textContent = typeLabel || '—';
     updateSectorIndicator(data?.sector ?? row?.sector, data?.industry ?? row?.industry);
     updateHdrMarkPill(sym, data);
     updateTimeframeFetchedIndicators();

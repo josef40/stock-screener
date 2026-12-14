@@ -43,6 +43,7 @@ public final class ChartDtos {
         String symbol,
         String name,
         String exchange,
+        String type,
         String sector,
         String industry,
         Long marketCap,

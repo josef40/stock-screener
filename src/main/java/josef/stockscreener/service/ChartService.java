@@ -92,6 +92,7 @@ public class ChartService {
             sym,
             ticker != null ? ticker.getName() : sym,
             ticker != null ? ticker.getPrimaryExchange() : "",
+            ticker != null ? ticker.getType() : null,
             ticker != null ? ticker.getSector() : null,
             ticker != null ? ticker.getIndustry() : null,
             ticker != null ? ticker.getMarketCap() : null,
