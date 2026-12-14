@@ -414,24 +414,10 @@ document.addEventListener('keydown', (e) => {
         ctx.activeStroke = null;
         ctx.activeStrokePx = null;
         setTool('cross');
-    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === '1') {
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && ['1', '2', '3', '4', '5', '6'].includes(e.key)) {
         e.preventDefault();
-        setTimeframe('D');
-    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === '2') {
-        e.preventDefault();
-        setTimeframe('H');
-    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === '3') {
-        e.preventDefault();
-        setTimeframe('15m');
-    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === '4') {
-        e.preventDefault();
-        setTimeframe('1m');
-    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === '5') {
-        e.preventDefault();
-        setTimeframe('W');
-    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === '6') {
-        e.preventDefault();
-        setTimeframe('M');
+        const tfByKey = { '1': '1m', '2': '15m', '3': 'H', '4': 'D', '5': 'W', '6': 'M' };
+        setTimeframe(tfByKey[e.key]);
     } else if (!document.body.classList.contains('non-charting-mode') && !e.ctrlKey && !e.metaKey && !e.altKey && /^[a-zA-Z]$/.test(e.key)) {
         e.preventDefault();
         openSymbolSearch(e.key.toUpperCase());
