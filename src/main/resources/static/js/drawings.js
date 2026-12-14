@@ -1217,7 +1217,7 @@ export function updateCandleHlPill(barIdx) {
         el.hdrCandleHl.classList.add('hidden');
         return;
     }
-    el.hdrCandleHl.innerHTML = `<span class="hl-lbl">L</span> ${stat.low.toFixed(2)}<span class="hl-sep">·</span><span class="hl-lbl">H</span> ${stat.high.toFixed(2)}`;
+    el.hdrCandleHl.innerHTML = `<span class="hl-lbl">L</span> ${stat.low.toFixed(2)} <span class="hl-lbl">H</span> ${stat.high.toFixed(2)}`;
     el.hdrCandleHl.classList.remove('hidden');
 }
 
