@@ -40,17 +40,6 @@
     user-select: none;
 }
 
-.chart-right-offset-badge {
-    cursor: ew-resize;
-    transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
-}
-
-.chart-right-offset-badge:hover {
-    background: var(--bg-hover);
-    border-color: rgba(59, 130, 246, 0.55);
-    color: #60a5fa;
-}
-
 .btn-chart-bottom-right {
     width: 26px;
     height: 26px;

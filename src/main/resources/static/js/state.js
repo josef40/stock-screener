@@ -139,7 +139,6 @@ export const el = {
     btnSyncStop: document.getElementById('btn-sync-stop'),
     btnChartReset: document.getElementById('btn-chart-reset'),
     chartBottomRightControls: document.getElementById('chart-bottom-right-controls'),
-    chartRightOffsetVal: document.getElementById('chart-right-offset-val'),
     chartZoomStepVal: document.getElementById('chart-zoom-step-val'),
     btnChartLockPos: document.getElementById('btn-chart-lock-pos'),
     btnChartLockZoom: document.getElementById('btn-chart-lock-zoom'),
