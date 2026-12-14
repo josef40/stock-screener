@@ -1251,9 +1251,14 @@ chart.subscribeCrosshairMove((param) => {
     const yyyy = d.getFullYear();
     const mm = String(d.getMonth() + 1).padStart(2, '0');
     const dd = String(d.getDate()).padStart(2, '0');
-    const hh = String(d.getHours()).padStart(2, '0');
-    const min = String(d.getMinutes()).padStart(2, '0');
-    el.hoverTimePill.innerHTML = `<span class="hover-date">${yyyy}-${mm}-${dd}</span><span class="hover-sep">|</span><span class="hover-time">${hh}:${min}</span>`;
+    const isIntraday = state.timeframe === 'H' || state.timeframe === '15m' || state.timeframe === '1m';
+    if (isIntraday) {
+        const hh = String(d.getHours()).padStart(2, '0');
+        const min = String(d.getMinutes()).padStart(2, '0');
+        el.hoverTimePill.innerHTML = `<span class="hover-date">${yyyy}-${mm}-${dd}</span><span class="hover-sep">|</span><span class="hover-time">${hh}:${min}</span>`;
+    } else {
+        el.hoverTimePill.innerHTML = `<span class="hover-date">${yyyy}-${mm}-${dd}</span>`;
+    }
     el.hoverTimePill.style.left = `${param.point.x}px`;
     el.hoverTimePill.style.bottom = `${(el.volumeContainer && el.volumeContainer.clientHeight) || chart.timeScale().height() || 26}px`;
     el.hoverTimePill.classList.remove('hidden');
