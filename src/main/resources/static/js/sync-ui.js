@@ -134,27 +134,6 @@ if (el.btnModuleSwitcher && el.moduleMenu) {
     });
 }
 
-function setSidePanelCollapsed(collapsed) {
-    if (!el.sidePanel) return;
-    el.sidePanel.classList.toggle('panel-collapsed', collapsed);
-    document.body.classList.toggle('side-panel-collapsed', collapsed);
-    localStorage.setItem('cr_side_panel_collapsed', collapsed ? 'true' : 'false');
-    if (el.btnPanelCollapse) {
-        const label = collapsed ? 'Show side panel' : 'Hide side panel';
-        el.btnPanelCollapse.title = label;
-        el.btnPanelCollapse.setAttribute('aria-label', label);
-        el.btnPanelCollapse.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-    }
-}
-
-if (el.btnPanelCollapse) {
-    setSidePanelCollapsed(localStorage.getItem('cr_side_panel_collapsed') === 'true');
-    el.btnPanelCollapse.addEventListener('click', () => {
-        const nextCollapsed = !el.sidePanel?.classList.contains('panel-collapsed');
-        setSidePanelCollapsed(nextCollapsed);
-    });
-}
-
 function setScreenerFiltersCollapsed(collapsed) {
     if (!el.screenerFilters) return;
     el.screenerFilters.classList.toggle('collapsed', collapsed);

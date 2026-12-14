@@ -164,7 +164,6 @@ export const el = {
     sizeCalcBox: document.getElementById('size-calc-box'),
     btnSizeCalcToggle: document.getElementById('btn-size-calc-toggle'),
     sidePanel: document.getElementById('side-panel'),
-    btnPanelCollapse: document.getElementById('btn-panel-collapse'),
     moduleSwitcher: document.getElementById('module-switcher'),
     btnModuleSwitcher: document.getElementById('btn-module-switcher'),
     activeModuleLabel: document.getElementById('active-module-label'),
