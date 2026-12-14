@@ -1017,15 +1017,6 @@ if (chartStageEl) {
             && e.clientY <= chartRect.bottom;
         const hitDrawing = !onPriceScale && ctx.activeTool === 'cross' ? findHitDrawing(e.clientX, e.clientY) : null;
         if (onPriceScale) {
-            const resetBtn = document.createElement('button');
-            resetBtn.className = 'chart-context-item';
-            resetBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Reset</span>`;
-            resetBtn.addEventListener('click', () => {
-                closeChartContextMenu();
-                resetChartView({ preservePushLeft: true });
-            });
-            menu.appendChild(resetBtn);
-
             const isAuto = candleSeries.priceScale().options().autoScale !== false;
             const autoBtn = document.createElement('button');
             autoBtn.className = 'chart-context-item';
@@ -1042,6 +1033,15 @@ if (chartStageEl) {
                 }
             });
             menu.appendChild(autoBtn);
+
+            const resetBtn = document.createElement('button');
+            resetBtn.className = 'chart-context-item';
+            resetBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Reset</span>`;
+            resetBtn.addEventListener('click', () => {
+                closeChartContextMenu();
+                resetChartView({ preservePushLeft: true });
+            });
+            menu.appendChild(resetBtn);
         } else if (hitDrawing && sym) {
             const delBtn = document.createElement('button');
             delBtn.className = 'chart-context-item';
