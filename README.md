@@ -116,7 +116,7 @@ stock-screener/
 | `↑` / `↓` | Flip through Watchlist / Screener / Custom Index & Sectors rows |
 | `Space` / `RShift` | Mark or unmark stock in Watchlist (Screener tab), or toggle active color tag (Watchlist / Custom Index & Sectors) |
 | `A–Z` | Start typing any ticker symbol directly to look it up (Charting mode) |
-| `1` `2` `3` `4` `5` `6` | Switch timeframe (`D`, `1h`, `15m`, `1m`, `W`, `M`) |
+| `1` `2` `3` `4` `5` `6` | Switch timeframe (`1m`, `15m`, `1h`, `D`, `W`, `M`) |
 | `Esc` | Return to Crosshair tool |
 | `Ctrl+A` | Select all rows in Watchlist |
 | `Ctrl+Z` / `Ctrl+Y` | Undo / Redo drawing (`Ctrl+Shift+Z` also redoes) |
