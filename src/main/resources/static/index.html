@@ -172,6 +172,7 @@
                 <div id="chart-notice" class="chart-notice hidden"></div>
                 <div id="hover-time-pill" class="hover-time-pill hidden"></div>
                 <div id="chart-bottom-right-controls" class="chart-bottom-right-controls">
+                    <div id="chart-right-offset-val" class="chart-zoom-step-badge chart-right-offset-badge" title="Right edge offset (scroll to adjust)">12</div>
                     <button id="btn-chart-lock-pos" class="btn-chart-bottom-right" type="button" title="Keep chart position when switching stocks" aria-label="Keep chart position when switching stocks" aria-pressed="false">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="4" y1="12" x2="20" y2="12" />
@@ -179,14 +180,16 @@
                             <polyline points="16 8 20 12 16 16" />
                         </svg>
                     </button>
-                    <button id="btn-chart-lock-zoom" class="btn-chart-bottom-right" type="button" title="Keep zoom level when switching stocks" aria-label="Keep zoom level when switching stocks" aria-pressed="false">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="11" cy="11" r="7" />
-                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                            <polyline points="8 11 10.2 13.2 14.5 8.8" class="zoom-lock-check" />
-                        </svg>
-                    </button>
-                    <div id="chart-zoom-step-val" class="chart-zoom-step-badge" title="Zoom step (0 = default, + = zoomed in, - = zoomed out)">0</div>
+                    <div class="chart-bottom-right-row">
+                        <div id="chart-zoom-step-val" class="chart-zoom-step-badge hidden" title="Zoom step (0 = default, + = zoomed in, - = zoomed out)">0</div>
+                        <button id="btn-chart-lock-zoom" class="btn-chart-bottom-right" type="button" title="Keep zoom level when switching stocks" aria-label="Keep zoom level when switching stocks" aria-pressed="false">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="7" />
+                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                                <polyline points="8 11 10.2 13.2 14.5 8.8" class="zoom-lock-check" />
+                            </svg>
+                        </button>
+                    </div>
                     <button id="btn-chart-push-left" class="btn-chart-bottom-right btn-chart-push-left" title="Push chart left 2x" aria-label="Push chart left 2x">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="19" y1="12" x2="5" y2="12" />

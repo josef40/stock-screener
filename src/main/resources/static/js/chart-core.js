@@ -504,13 +504,13 @@ export function resetChartView(options) {
     chart.timeScale().applyOptions({ barSpacing: targetSpacing });
     renderZoomStepUi(currentZoomStep);
     candleSeries.priceScale().applyOptions({ autoScale: true });
-    const gapScale = targetSpacing < DEFAULT_BAR_SPACING ? (DEFAULT_BAR_SPACING / targetSpacing) : 1;
-    const defaultPos = 14 * gapScale;
+    const gapScale = DEFAULT_BAR_SPACING / targetSpacing;
+    const defaultPos = currentRightOffset * gapScale;
     if (preservePosition) {
         chart.timeScale().scrollToPosition(options.scrollPosition, false);
     } else if (preservePushLeft && chartPushedLeft) {
         pushedLeftPrevScrollPos = defaultPos;
-        chart.timeScale().scrollToPosition(24 * gapScale, false);
+        chart.timeScale().scrollToPosition((currentRightOffset > 0 ? currentRightOffset * 2 : 24) * gapScale, false);
     } else {
         chart.timeScale().scrollToPosition(defaultPos, false);
         setChartPushedLeftUi(false);
@@ -545,6 +545,56 @@ if (el.btnChartPushLeft) {
     });
 }
 
+const DEFAULT_RIGHT_OFFSET = 12;
+const MIN_RIGHT_OFFSET = 0;
+const MAX_RIGHT_OFFSET = 100;
+const savedRightOffsetRaw = localStorage.getItem('cr_right_offset');
+const savedRightOffset = savedRightOffsetRaw !== null ? Number(savedRightOffsetRaw) : DEFAULT_RIGHT_OFFSET;
+let currentRightOffset = Number.isFinite(savedRightOffset)
+    ? Math.max(MIN_RIGHT_OFFSET, Math.min(MAX_RIGHT_OFFSET, Math.round(savedRightOffset)))
+    : DEFAULT_RIGHT_OFFSET;
+
+function renderRightOffsetUi(offset = currentRightOffset) {
+    if (el.chartRightOffsetVal) {
+        el.chartRightOffsetVal.textContent = String(offset);
+    }
+}
+renderRightOffsetUi(currentRightOffset);
+
+if (el.chartRightOffsetVal) {
+    el.chartRightOffsetVal.addEventListener('wheel', (e) => {
+        if (e.deltaY === 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const delta = e.deltaY < 0 ? 1 : -1;
+        const nextOffset = Math.max(MIN_RIGHT_OFFSET, Math.min(MAX_RIGHT_OFFSET, currentRightOffset + delta));
+        if (nextOffset === currentRightOffset) return;
+
+        currentRightOffset = nextOffset;
+        localStorage.setItem('cr_right_offset', String(currentRightOffset));
+        renderRightOffsetUi(currentRightOffset);
+
+        if (ctx.hasChartData) {
+            const ts = chart.timeScale();
+            const targetSpacing = ts.options().barSpacing || DEFAULT_BAR_SPACING;
+            const gapScale = DEFAULT_BAR_SPACING / targetSpacing;
+            const nextPos = currentRightOffset * gapScale;
+            ctx.ignoreRangeChange = true;
+            ts.scrollToPosition(nextPos, false);
+            setChartPushedLeftUi(false);
+            if (ctx.lockChartPos) {
+                localStorage.setItem('cr_scroll_pos', String(nextPos));
+            }
+            if (el.btnChartReset) {
+                el.btnChartReset.disabled = true;
+            }
+            requestAnimationFrame(() => {
+                ctx.ignoreRangeChange = false;
+            });
+        }
+    }, { passive: false });
+}
+
 const DEFAULT_BAR_SPACING = 6;
 const MIN_BAR_SPACING = 0.25;
 const MAX_BAR_SPACING = 110;
@@ -563,6 +613,7 @@ function zoomStepToBarSpacing(step) {
 
 function renderZoomStepUi(step = currentZoomStep) {
     if (el.chartZoomStepVal) {
+        el.chartZoomStepVal.classList.toggle('hidden', step === 0);
         el.chartZoomStepVal.textContent = step > 0 ? `+${step}` : String(step);
     }
 }
