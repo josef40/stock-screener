@@ -796,46 +796,4 @@ if (el.btnBackupRestore) {
     });
 }
 
-if (el.btnClearDb) {
-    el.btnClearDb.addEventListener('click', async () => {
-        const typed = prompt('Clear the entire database? This will delete all tickers, bars, watchlist items, drawings, and sync logs.\n\nType "clear" and press Enter to confirm:');
-        if (typed === null || typed.trim().toLowerCase() !== 'clear') return;
-        el.btnClearDb.disabled = true;
-        try {
-            const res = await fetch('/api/database', { method: 'DELETE' });
-            if (!res.ok) {
-                console.error('Failed to clear database:', res.status);
-                return;
-            }
-            state.drawingsCache.clear();
-            state.redoCache.clear();
-            state.freshHourlySymbols.clear();
-            state.chartCache.clear();
-            state.chartDailyCache.clear();
-            state.chart15mCache.clear();
-            state.chart1mCache.clear();
-            localStorage.removeItem('cr_watchlist_sections');
-            localStorage.removeItem('cr_batch_fetch_queue');
-            renderDrawings();
-            await Promise.all([loadWatchlist(), loadWatchlistSections(), loadBatchFetchQueue(), loadScreener(), loadDrawingHistory(), loadSyncLogs(), loadChartAvailability(), loadBackupStatus()]);
-            pollAllStocksFetchStatus();
-        } finally {
-            el.btnClearDb.disabled = false;
-        }
-    });
-}
-
-if (el.btnShutdownServer) {
-    el.btnShutdownServer.addEventListener('click', async () => {
-        if (!confirm('Shut down the server?')) return;
-        el.btnShutdownServer.disabled = true;
-        el.btnShutdownServer.textContent = 'Shutting Down...';
-        try {
-            await fetch('/api/shutdown', { method: 'POST' });
-            el.btnShutdownServer.textContent = 'Server Stopped';
-        } catch {
-            el.btnShutdownServer.textContent = 'Server Stopped';
-        }
-    });
-}
 

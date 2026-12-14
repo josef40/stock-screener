@@ -159,8 +159,6 @@ export const el = {
     appVersion: document.getElementById('app-version'),
     panelFooter: document.querySelector('.panel-footer'),
     footerActionHint: document.getElementById('footer-action-hint'),
-    btnClearDb: document.getElementById('btn-clear-db'),
-    btnShutdownServer: document.getElementById('btn-shutdown-server'),
     backupStatusText: document.getElementById('backup-status-text'),
     btnBackupNow: document.getElementById('btn-backup-now'),
     btnBackupRestore: document.getElementById('btn-backup-restore'),
