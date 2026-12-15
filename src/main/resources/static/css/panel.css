@@ -2638,15 +2638,16 @@ body.non-charting-mode .chart-stage::after {
     border-radius: 3px;
     border: 1px solid rgba(255, 255, 255, 0.18);
     cursor: pointer;
-    transition: transform 0.1s ease, box-shadow 0.1s ease;
+    transition: transform 0.1s ease;
 }
 
 .toolbar-color-btn:hover {
-    transform: scale(1.12);
+    transform: scale(1.1667);
 }
 
 .toolbar-color-btn.active {
-    box-shadow: 0 0 0 1.5px #0d1117, 0 0 0 3px #e5e7eb;
+    outline: 1px solid #e5e7eb;
+    outline-offset: 1px;
 }
 
 .toolbar-color-btn.c-amber { background: #f59e0b; border-color: #f59e0b; }
