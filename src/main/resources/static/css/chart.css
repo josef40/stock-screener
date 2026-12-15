@@ -9,7 +9,7 @@
 
 .chart-bottom-right-controls {
     position: absolute;
-    bottom: calc((100% - 28px) * 0.08 + 36px);
+    bottom: 90px;
     right: 64px;
     z-index: 10;
     display: flex;
@@ -701,7 +701,7 @@ button:disabled {
     left: 0;
     right: 0;
     bottom: 0;
-    height: calc((100% - 28px) * 0.08 + 28px);
+    height: 82px;
     background: #0d1117;
     border-top: 1px solid var(--border);
     z-index: 4;
