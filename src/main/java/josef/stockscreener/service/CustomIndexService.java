@@ -57,6 +57,19 @@ public class CustomIndexService {
                 PRIMARY KEY (symbol, trade_date)
             )
             """);
+        jdbcTemplate.execute("""
+            CREATE TABLE IF NOT EXISTS custom_index_mover (
+                dv20 BOOLEAN NOT NULL,
+                rank_idx INT NOT NULL,
+                trade_date DATE NOT NULL,
+                symbol VARCHAR(16) NOT NULL,
+                pct_move DOUBLE PRECISION NOT NULL,
+                close DOUBLE PRECISION NOT NULL,
+                dollar_volume DOUBLE PRECISION NOT NULL,
+                dv_share_pct DOUBLE PRECISION NOT NULL,
+                PRIMARY KEY (dv20, rank_idx)
+            )
+            """);
         tableEnsured = true;
     }
 
@@ -100,9 +113,51 @@ public class CustomIndexService {
         }
     }
 
+    @Transactional
     public Map<String, List<CustomIndexMoverRow>> getCustomIndexMovers(boolean dv20) {
-        List<CustomIndexMoverRow> rows = moversCache.computeIfAbsent(dv20, this::queryTopLiquidMovers);
+        ensureTable();
+        List<CustomIndexMoverRow> rows = moversCache.computeIfAbsent(dv20, this::loadOrComputeTopLiquidMovers);
         return Map.of("di", rows);
+    }
+
+    private List<CustomIndexMoverRow> loadOrComputeTopLiquidMovers(boolean dv20) {
+        List<CustomIndexMoverRow> stored = jdbcTemplate.query(
+            "SELECT trade_date, symbol, pct_move, close, dollar_volume, dv_share_pct FROM custom_index_mover WHERE dv20 = ? ORDER BY rank_idx ASC",
+            (rs, rowNum) -> new CustomIndexMoverRow(
+                rs.getDate("trade_date").toLocalDate(),
+                rs.getString("symbol"),
+                rs.getDouble("pct_move"),
+                rs.getDouble("close"),
+                rs.getDouble("dollar_volume"),
+                rs.getDouble("dv_share_pct")
+            ),
+            dv20
+        );
+        if (!stored.isEmpty()) {
+            return stored;
+        }
+        List<CustomIndexMoverRow> computed = queryTopLiquidMovers(dv20);
+        if (!computed.isEmpty()) {
+            List<Object[]> batch = new ArrayList<>(computed.size());
+            for (int i = 0; i < computed.size(); i++) {
+                CustomIndexMoverRow r = computed.get(i);
+                batch.add(new Object[] {
+                    dv20,
+                    i,
+                    Date.valueOf(r.date()),
+                    r.symbol(),
+                    r.pctMove(),
+                    r.close(),
+                    r.dollarVolume(),
+                    r.dvSharePct()
+                });
+            }
+            jdbcTemplate.batchUpdate(
+                "INSERT INTO custom_index_mover (dv20, rank_idx, trade_date, symbol, pct_move, close, dollar_volume, dv_share_pct) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                batch
+            );
+        }
+        return computed;
     }
 
     private List<CustomIndexMoverRow> queryTopLiquidMovers(boolean dv20) {
@@ -289,6 +344,7 @@ public class CustomIndexService {
         }
 
         jdbcTemplate.update("DELETE FROM custom_index_bar");
+        jdbcTemplate.update("DELETE FROM custom_index_mover");
         moversCache.clear();
         if (!batch.isEmpty()) {
             jdbcTemplate.batchUpdate(
