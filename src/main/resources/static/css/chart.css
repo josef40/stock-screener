@@ -60,8 +60,7 @@
     color: var(--text-primary);
 }
 
-.btn-chart-bottom-right.active,
-.btn-chart-push-left.pushed {
+.btn-chart-bottom-right.active {
     background: rgba(59, 130, 246, 0.22);
     border-color: rgba(59, 130, 246, 0.55);
     color: #60a5fa;
@@ -74,14 +73,6 @@
 
 .btn-chart-bottom-right.active .zoom-lock-check {
     opacity: 1;
-}
-
-.btn-chart-push-left svg {
-    transition: transform 0.15s ease;
-}
-
-.btn-chart-push-left.pushed svg {
-    transform: rotate(180deg);
 }
 
 .chart-top-left {

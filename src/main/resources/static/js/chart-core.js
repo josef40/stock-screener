@@ -420,8 +420,6 @@ export function logicalToTimestamp(logical) {
 
 
 
-let chartPushedLeft = false;
-let pushedLeftPrevScrollPos = 12;
 ctx.lockChartPos = localStorage.getItem('cr_lock_pos') === 'true';
 ctx.lockChartZoom = localStorage.getItem('cr_lock_zoom') === 'true';
 
@@ -474,17 +472,7 @@ if (el.btnChartLockZoom) {
     });
 }
 
-function setChartPushedLeftUi(pushed) {
-    chartPushedLeft = pushed;
-    if (!el.btnChartPushLeft) return;
-    el.btnChartPushLeft.classList.toggle('pushed', pushed);
-    const label = pushed ? 'Restore chart position' : 'Push chart left 2x';
-    el.btnChartPushLeft.title = label;
-    el.btnChartPushLeft.setAttribute('aria-label', label);
-}
-
 export function resetChartView(options) {
-    const preservePushLeft = options && options.preservePushLeft === true;
     const preserveZoom = (options && typeof options.preserveZoom === 'boolean')
         ? options.preserveZoom
         : ctx.lockChartZoom;
@@ -508,12 +496,8 @@ export function resetChartView(options) {
     const defaultPos = 12 * gapScale;
     if (preservePosition) {
         chart.timeScale().scrollToPosition(options.scrollPosition, false);
-    } else if (preservePushLeft && chartPushedLeft) {
-        pushedLeftPrevScrollPos = defaultPos;
-        chart.timeScale().scrollToPosition(24 * gapScale, false);
     } else {
         chart.timeScale().scrollToPosition(defaultPos, false);
-        setChartPushedLeftUi(false);
     }
     if (el.btnChartReset) {
         el.btnChartReset.disabled = !(preservePosition && Math.abs(options.scrollPosition - defaultPos) > 0.25);
@@ -525,24 +509,6 @@ export function resetChartView(options) {
 
 if (el.btnChartReset) {
     el.btnChartReset.addEventListener('click', resetChartView);
-}
-
-if (el.btnChartPushLeft) {
-    el.btnChartPushLeft.addEventListener('click', () => {
-        if (!ctx.hasChartData) return;
-        const ts = chart.timeScale();
-        if (!chartPushedLeft) {
-            pushedLeftPrevScrollPos = ts.scrollPosition();
-            const nextPos = pushedLeftPrevScrollPos > 0
-                ? pushedLeftPrevScrollPos * 2
-                : pushedLeftPrevScrollPos + 24;
-            ts.scrollToPosition(nextPos, false);
-            setChartPushedLeftUi(true);
-        } else {
-            ts.scrollToPosition(pushedLeftPrevScrollPos, false);
-            setChartPushedLeftUi(false);
-        }
-    });
 }
 
 const DEFAULT_BAR_SPACING = 6;

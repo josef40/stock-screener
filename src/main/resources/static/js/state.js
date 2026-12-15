@@ -133,7 +133,6 @@ export const el = {
     chartZoomStepVal: document.getElementById('chart-zoom-step-val'),
     btnChartLockPos: document.getElementById('btn-chart-lock-pos'),
     btnChartLockZoom: document.getElementById('btn-chart-lock-zoom'),
-    btnChartPushLeft: document.getElementById('btn-chart-push-left'),
     drawCanvas: document.getElementById('draw-canvas'),
     btnToolCross: document.getElementById('btn-tool-cross'),
     btnToolDraw: document.getElementById('btn-tool-draw'),

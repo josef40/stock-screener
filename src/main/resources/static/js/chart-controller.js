@@ -701,7 +701,6 @@ export function renderChart(row, data) {
     volumeAvgSeries.setData(avgLineData);
     updateVolumeStats(bars.length - 1);
     resetChartView({
-        preservePushLeft: true,
         preserveZoom: ctx.lockChartZoom,
         preservePosition: ctx.lockChartPos,
         scrollPosition: prevScrollPos,
