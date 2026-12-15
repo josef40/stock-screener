@@ -1036,9 +1036,12 @@ body.non-charting-mode .chart-stage::after {
 }
 
 .is-card-head {
-    padding: 6px 8px 2px;
+    height: 26px;
+    padding: 0 8px;
+    box-sizing: border-box;
+    flex-shrink: 0;
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: flex-start;
     gap: 6px;
     background: transparent;
@@ -2761,6 +2764,8 @@ body.non-charting-mode .chart-stage::after {
 #indices-sectors-view[data-mode="custom-index"] .is-section-custom {
     flex: 1;
     min-height: 0;
+    max-width: none;
+    container-type: size;
     display: flex;
     flex-direction: column;
 }
@@ -2777,20 +2782,21 @@ body.non-charting-mode .chart-stage::after {
     max-width: 100%;
     margin: 0 auto;
     display: flex;
+    align-items: flex-start;
 }
 
 #indices-sectors-view[data-mode="custom-index"] .is-grid-custom {
     width: auto;
-    height: 100%;
+    height: auto;
     display: flex;
     justify-content: center;
-    align-items: stretch;
+    align-items: flex-start;
 }
 
 #indices-sectors-view[data-mode="custom-index"] .is-grid-custom .is-card {
-    flex: 0 1 auto;
-    width: auto;
-    height: 100%;
+    flex: 0 0 auto;
+    width: min(100cqw, 100cqh);
+    height: min(100cqw, 100cqh);
     max-width: 100%;
     aspect-ratio: 1 / 1;
     min-height: 0;
@@ -2804,6 +2810,8 @@ body.non-charting-mode .chart-stage::after {
 #indices-sectors-view[data-mode="custom-index"] .is-grid-custom .is-card-chart {
     flex: 1;
     min-height: 0;
+    width: 100%;
+    height: auto;
     aspect-ratio: auto;
 }
 
@@ -2842,19 +2850,33 @@ body.non-charting-mode .chart-stage::after {
 #indices-sectors-view[data-mode="sectors"] .is-section-sectors {
     flex: 1;
     min-height: 0;
+    max-width: none;
+    container-type: size;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: flex-start;
+    --sector-card-size: min(calc((100cqw - 2px) / 4), calc(100cqh / 3));
 }
 
 #indices-sectors-view[data-mode="sectors"] .is-grid-sectors {
-    height: 100%;
-    align-content: stretch;
+    width: calc(var(--sector-card-size) * 4 + 2px);
+    max-width: 100%;
+    height: auto;
+    align-content: flex-start;
 }
 
 #indices-sectors-view[data-mode="sectors"] .is-grid-sectors .is-card {
-    height: calc(100% / 3);
+    flex: 0 0 auto;
+    width: var(--sector-card-size);
+    height: var(--sector-card-size);
+    aspect-ratio: 1 / 1;
 }
 
 #indices-sectors-view[data-mode="sectors"] .is-grid-sectors .is-card-chart {
     flex: 1;
     min-height: 0;
+    width: 100%;
+    height: auto;
     aspect-ratio: auto;
 }
