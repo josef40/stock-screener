@@ -4,7 +4,7 @@ import { getActiveRows, getTabSymbol, loadScreener, loadWatchlist } from './data
 import { applyColorToSelection, getLastIndicesSectorsColor, getLastWatchlistColor, isWatchlistRowHidden, renderList, saveIndicesSectorsColors, saveWatchlistSections, updateMultiSelectedDom, updateNavPosition } from './list-panel.js';
 import { clearChart, closeModuleMenu, openSymbolSearch, renderHeaderCallTimer, selectIndex, setTimeframe, toggleWatchlist, updateHdrMarkPill } from './chart-controller.js';
 import { loadIndicesSectors } from './indices-sectors.js';
-import { loadDrawingHistory, pollAllStocksFetchStatus, renderAllStocksFetchStatus, renderBatchFetchQueue, renderBatchStatusText, updateFetchingTabHighlight } from './fetching.js';
+import { loadDrawingHistory, renderBatchFetchQueue, renderBatchStatusText, updateFetchingTabHighlight } from './fetching.js';
 import { parseRouteFromLocation, setActiveModule } from './main.js';
 
 function closeFetchingDropdown() {
@@ -441,7 +441,6 @@ export function formatDuration(totalSec) {
 export function renderSyncStatusText() {
     renderHeaderCallTimer();
     renderBatchStatusText();
-    renderAllStocksFetchStatus();
     const s = ctx.lastSyncStatus;
     if (!s) return;
     el.syncStatusText.classList.remove('running', 'partial', 'complete', 'error', 'warn');
@@ -698,7 +697,6 @@ export async function pollSyncStatus() {
         if (finishedNow || enteredHourlyNow) {
             state.chartCache.clear();
             await Promise.all([loadWatchlist(true), loadScreener(true)]);
-            pollAllStocksFetchStatus();
             const activeMod = localStorage.getItem('cr_active_module');
             if (activeMod === 'custom-index' || activeMod === 'sectors') {
                 loadIndicesSectors();

@@ -6,7 +6,7 @@ import { applyTimeframeUi, closeModuleMenu } from './chart-controller.js';
 import { loadIndicesSectors } from './indices-sectors.js';
 import { renderHolidaysCalendar, updateChartClock, updateMarketStatusPill } from './holidays.js';
 import { applyTabUi, loadSyncLogs, pollSyncStatus, renderSyncStatusText, restoreListScroll, switchTab } from './sync-ui.js';
-import { loadBackupStatus, loadBatchFetchQueue, loadChartAvailability, loadDrawingHistory, openSymbolChart, pollAllStocksFetchStatus, pollBatchFetchStatus, pollIndicesSectorsFetchStatus, renderAllStocksFetchStatus, renderBatchFetchQueue } from './fetching.js';
+import { loadBackupStatus, loadBatchFetchQueue, loadChartAvailability, loadDrawingHistory, openSymbolChart, pollBatchFetchStatus, pollIndicesSectorsFetchStatus, renderBatchFetchQueue } from './fetching.js';
 
 export function parseRouteFromLocation() {
     const segments = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
@@ -131,7 +131,6 @@ async function init() {
         : 'screener';
     applyTabUi(initialTab);
     renderBatchFetchQueue();
-    renderAllStocksFetchStatus();
     if (initialTab === 'logs') {
         loadSyncLogs();
     } else if (initialTab === 'drawings') {
@@ -169,7 +168,6 @@ async function init() {
 
     pollSyncStatus();
     pollBatchFetchStatus();
-    pollAllStocksFetchStatus();
     pollIndicesSectorsFetchStatus();
     if (initialTab !== 'logs' && initialTab !== 'drawings' && initialTab !== 'fetching') {
         switchTab(initialTab);

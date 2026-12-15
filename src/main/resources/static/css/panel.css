@@ -1755,20 +1755,6 @@ body.non-charting-mode .chart-stage::after {
     flex-direction: column;
 }
 
-.all-stocks-fetch-section .batch-progress-box {
-    border-bottom: none;
-}
-
-.all-stocks-info {
-    padding: 8px 12px;
-    border-bottom: 1px solid var(--border);
-    font-size: 11px;
-    color: var(--text-secondary);
-    background: rgba(13, 17, 23, 0.35);
-    text-align: center;
-    flex-shrink: 0;
-}
-
 .inline-link-btn {
     background: none;
     border: none;
@@ -2679,37 +2665,6 @@ body.non-charting-mode .chart-stage::after {
 .toolbar-color-btn.c-blue { background: #3b82f6; border-color: #3b82f6; }
 .toolbar-color-btn.c-red { background: #ef5350; border-color: #ef5350; }
 
-
-.all-stocks-tf-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    background: var(--bg-primary);
-    border: 1px solid var(--border);
-    border-radius: 5px;
-    padding: 2px;
-}
-
-.btn-all-stocks-tf {
-    border: none;
-    background: transparent;
-    color: var(--text-secondary);
-    font-size: 11px;
-    font-weight: 600;
-    padding: 2px 7px;
-    border-radius: 3px;
-    cursor: pointer;
-}
-
-.btn-all-stocks-tf.active {
-    background: var(--accent);
-    color: #fff;
-}
-
-.btn-all-stocks-tf:disabled {
-    opacity: 0.55;
-    cursor: default;
-}
 
 .fetching-auto-row {
     justify-content: flex-start;

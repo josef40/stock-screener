@@ -32,7 +32,6 @@ export const state = {
     })(),
     batchFetchRunning: false,
     batchFetchStopRequested: false,
-    allStocksFetchRunning: false,
     drawingsCache: new Map(), // symbol -> [[{ l, p, t }, ...], ...]
     redoCache: new Map(), // symbol -> [[{ l, p }, ...], ...]
     freshHourlySymbols: new Set(),
@@ -91,14 +90,6 @@ export const el = {
     batchFetchProgress: document.getElementById('batch-fetch-progress'),
     batchFetchQueued: document.getElementById('batch-fetch-queued'),
     fetchingPane: document.getElementById('fetching-pane'),
-    allStocksFetchStatus: document.getElementById('all-stocks-fetch-status'),
-    allStocksCallTimer: document.getElementById('all-stocks-call-timer'),
-    allStocksPctText: document.getElementById('all-stocks-pct-text'),
-    allStocksProgressFill: document.getElementById('all-stocks-progress-fill'),
-    btnAllStocksFetchRun: document.getElementById('btn-all-stocks-fetch-run'),
-    btnAllStocksFetchStop: document.getElementById('btn-all-stocks-fetch-stop'),
-    btnAllStocksTfD: document.getElementById('btn-all-stocks-tf-d'),
-    btnAllStocksTfH: document.getElementById('btn-all-stocks-tf-h'),
     batchFetchStatus: document.getElementById('batch-fetch-status'),
     batchCallTimer: document.getElementById('batch-call-timer'),
     batchPctText: document.getElementById('batch-pct-text'),

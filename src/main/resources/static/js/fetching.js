@@ -360,7 +360,7 @@ export function renderBatchStatusText() {
 
 export function updateFetchingTabHighlight() {
     if (!el.btnFetchingDropdown) return;
-    const isActive = Boolean(ctx.lastSyncStatus?.running || state.batchFetchRunning || state.allStocksFetchRunning);
+    const isActive = Boolean(ctx.lastSyncStatus?.running || state.batchFetchRunning);
     el.btnFetchingDropdown.classList.toggle('fetching-active', isActive);
 }
 
@@ -434,136 +434,6 @@ if (el.btnBatchFetchStop) el.btnBatchFetchStop.addEventListener('click', async (
     }
 });
 if (el.btnBatchFetchClear) el.btnBatchFetchClear.addEventListener('click', clearBatchFetchQueue);
-
-let lastAllStocksStatus = null;
-let allStocksPollTimer = null;
-let allStocksTimeframe = localStorage.getItem('cr_all_stocks_tf') === 'D' ? 'D' : 'H';
-
-function applyAllStocksTimeframeUi(tf) {
-    if (el.btnAllStocksTfD) el.btnAllStocksTfD.classList.toggle('active', tf === 'D');
-    if (el.btnAllStocksTfH) el.btnAllStocksTfH.classList.toggle('active', tf === 'H');
-}
-applyAllStocksTimeframeUi(allStocksTimeframe);
-
-export function renderAllStocksFetchStatus() {
-    const s = lastAllStocksStatus;
-    const running = Boolean(s && s.running);
-    const activeTf = running && s?.timeframe ? (s.timeframe === 'D' ? 'D' : 'H') : allStocksTimeframe;
-    applyAllStocksTimeframeUi(activeTf);
-    if (el.btnAllStocksTfD) el.btnAllStocksTfD.disabled = running;
-    if (el.btnAllStocksTfH) el.btnAllStocksTfH.disabled = running;
-
-    const total = s?.total ?? 0;
-    const completed = s?.completed ?? 0;
-    const pct = total > 0 ? Math.min(100, Math.round((completed / total) * 100)) : 0;
-
-    if (el.allStocksCallTimer) {
-        el.allStocksCallTimer.textContent = `${completed}/${total} calls`;
-        el.allStocksCallTimer.classList.toggle('cooling', running);
-    }
-    if (el.allStocksPctText) el.allStocksPctText.textContent = `${pct}%`;
-    if (el.allStocksProgressFill) el.allStocksProgressFill.style.width = `${pct}%`;
-
-    if (el.btnAllStocksFetchRun) {
-        el.btnAllStocksFetchRun.disabled = running || total === 0 || completed >= total;
-    }
-    if (el.btnAllStocksFetchStop) {
-        el.btnAllStocksFetchStop.classList.toggle('hidden', !running);
-    }
-
-    if (!el.allStocksFetchStatus) return;
-    if (running) {
-        const remainingCalls = Math.max(0, total - completed);
-        const waitSec = (s.nextCallAtEpochMs && s.nextCallAtEpochMs > Date.now())
-            ? Math.ceil((s.nextCallAtEpochMs - Date.now()) / 1000)
-            : 0;
-        const etaSec = estimateBatchTimeSec(remainingCalls, waitSec > 0);
-        const totalLeft = Math.max(etaSec, waitSec);
-        el.allStocksFetchStatus.textContent = totalLeft > 0 ? `~${formatDuration(totalLeft)} left` : 'Finishing...';
-    } else if (total === 0) {
-        el.allStocksFetchStatus.textContent = 'US stocks: 0';
-    } else if (completed >= total) {
-        el.allStocksFetchStatus.textContent = 'All fetched';
-    } else {
-        const remainingCalls = Math.max(0, total - completed);
-        const etaSec = estimateBatchTimeSec(remainingCalls);
-        el.allStocksFetchStatus.textContent = etaSec > 0 ? `~${formatDuration(etaSec)}` : 'Instant';
-    }
-}
-
-export async function pollAllStocksFetchStatus() {
-    try {
-        const res = await fetch(`/api/all-stocks-fetch/status?timeframe=${encodeURIComponent(allStocksTimeframe)}`);
-        if (!res.ok) return;
-        const s = await res.json();
-        const wasRunning = state.allStocksFetchRunning;
-        lastAllStocksStatus = s;
-        state.allStocksFetchRunning = Boolean(s.running);
-        if (state.allStocksFetchRunning && s.timeframe) {
-            allStocksTimeframe = s.timeframe === 'D' ? 'D' : 'H';
-            localStorage.setItem('cr_all_stocks_tf', allStocksTimeframe);
-        }
-
-        renderAllStocksFetchStatus();
-        updateFetchingTabHighlight();
-
-        if (state.allStocksFetchRunning) {
-            pollSyncStatus();
-            if (!el.fetchingDropdownMenu?.classList.contains('hidden')) loadSyncLogs();
-            if (!allStocksPollTimer) {
-                allStocksPollTimer = setInterval(pollAllStocksFetchStatus, 1000);
-            }
-        } else if (!state.allStocksFetchRunning && allStocksPollTimer) {
-            clearInterval(allStocksPollTimer);
-            allStocksPollTimer = null;
-            if (wasRunning) {
-                loadWatchlist();
-                loadScreener();
-                pollSyncStatus();
-                if (!el.fetchingDropdownMenu?.classList.contains('hidden')) loadSyncLogs();
-            }
-        }
-    } catch {
-        // ignore
-    }
-}
-
-async function runAllStocksFetch() {
-    if (state.allStocksFetchRunning) return;
-    try {
-        const res = await fetch(`/api/all-stocks-fetch/start?timeframe=${encodeURIComponent(allStocksTimeframe)}`, { method: 'POST' });
-        if (!res.ok) {
-            if (el.allStocksFetchStatus) el.allStocksFetchStatus.textContent = `Fetch error: HTTP ${res.status}`;
-            return;
-        }
-        await pollAllStocksFetchStatus();
-    } catch (err) {
-        console.error('Failed to start all US stocks fetch:', err);
-        if (el.allStocksFetchStatus) el.allStocksFetchStatus.textContent = `Fetch error: ${err.message}`;
-    }
-}
-
-function setAllStocksTimeframe(tf) {
-    if (state.allStocksFetchRunning) return;
-    const next = tf === 'D' ? 'D' : 'H';
-    if (allStocksTimeframe === next) return;
-    allStocksTimeframe = next;
-    localStorage.setItem('cr_all_stocks_tf', next);
-    applyAllStocksTimeframeUi(next);
-    pollAllStocksFetchStatus();
-}
-
-if (el.btnAllStocksTfD) el.btnAllStocksTfD.addEventListener('click', () => setAllStocksTimeframe('D'));
-if (el.btnAllStocksTfH) el.btnAllStocksTfH.addEventListener('click', () => setAllStocksTimeframe('H'));
-if (el.btnAllStocksFetchRun) el.btnAllStocksFetchRun.addEventListener('click', runAllStocksFetch);
-if (el.btnAllStocksFetchStop) el.btnAllStocksFetchStop.addEventListener('click', async () => {
-    try {
-        await fetch('/api/all-stocks-fetch/stop', { method: 'POST' });
-        await pollAllStocksFetchStatus();
-    } catch (err) {
-        console.error('Failed to stop all US stocks fetch:', err);
-    }
-});
 
 let isFetchPollTimer = null;
 
