@@ -597,6 +597,48 @@ chart.timeScale().subscribeVisibleLogicalRangeChange((range) => {
     renderDrawings();
 });
 
+let isChartPointerDragging = false;
+let chartDragRafPending = false;
+function scheduleDrawingsSync() {
+    if (chartDragRafPending) return;
+    chartDragRafPending = true;
+    requestAnimationFrame(() => {
+        chartDragRafPending = false;
+        syncOverlayRightOffset();
+        renderDrawings();
+    });
+}
+
+el.chartContainer.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    isChartPointerDragging = true;
+    const rect = el.chartContainer.getBoundingClientRect();
+    const priceScaleW = chart.priceScale('right').width() || 0;
+    if (priceScaleW > 0 && e.clientX >= rect.right - priceScaleW && el.btnChartReset && ctx.hasChartData && state.activeSymbol) {
+        el.btnChartReset.disabled = false;
+    }
+}, true);
+
+window.addEventListener('pointermove', () => {
+    if (!isChartPointerDragging || !ctx.hasChartData) return;
+    scheduleDrawingsSync();
+});
+
+function stopChartPointerDrag() {
+    if (!isChartPointerDragging) return;
+    isChartPointerDragging = false;
+    if (ctx.hasChartData) {
+        scheduleDrawingsSync();
+    }
+}
+window.addEventListener('pointerup', stopChartPointerDrag);
+window.addEventListener('pointercancel', stopChartPointerDrag);
+
+el.chartContainer.addEventListener('dblclick', () => {
+    if (!ctx.hasChartData) return;
+    scheduleDrawingsSync();
+}, true);
+
 const resizeObserver = new ResizeObserver(() => {
     const wasAtDefault = el.btnChartReset ? el.btnChartReset.disabled : true;
     if (wasAtDefault) ctx.ignoreRangeChange = true;

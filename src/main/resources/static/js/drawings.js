@@ -1054,6 +1054,7 @@ if (chartStageEl) {
                 if (!nextAuto && el.btnChartReset && ctx.hasChartData && state.activeSymbol) {
                     el.btnChartReset.disabled = false;
                 }
+                requestAnimationFrame(renderDrawings);
             });
             menu.appendChild(autoBtn);
         } else if (hitDrawing && sym) {
