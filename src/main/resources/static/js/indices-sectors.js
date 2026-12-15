@@ -72,13 +72,13 @@ function getActiveOverviewMode() {
     return el.indicesSectorsView?.dataset.mode === 'custom-index' ? 'custom-index' : 'sectors';
 }
 
-function loadModeDays(key, fallbackKey) {
+function loadModeDays(key, fallbackKey, defaultDays = 200) {
     const raw = localStorage.getItem(key) ?? (fallbackKey ? localStorage.getItem(fallbackKey) : null);
     const num = Number(raw);
-    return (num === 100 || num === 200 || num === 500) ? num : 200;
+    return (num === 100 || num === 200 || num === 500) ? num : defaultDays;
 }
 
-function loadModeMaVis(key, fallbackKey) {
+function loadModeMaVis(key, fallbackKey, default50 = true) {
     try {
         const rawStr = localStorage.getItem(key) ?? (fallbackKey ? localStorage.getItem(fallbackKey) : null);
         const raw = JSON.parse(rawStr || 'null');
@@ -86,24 +86,24 @@ function loadModeMaVis(key, fallbackKey) {
             return {
                 10: raw[10] === true,
                 20: raw[20] === true,
-                50: raw[50] !== false,
+                50: default50 ? raw[50] !== false : raw[50] === true,
                 200: raw[200] === true,
             };
         }
     } catch {
         // ignore
     }
-    return { 10: false, 20: false, 50: true, 200: false };
+    return { 10: false, 20: false, 50: default50, 200: false };
 }
 
 const daysByMode = {
-    'custom-index': loadModeDays('cr_di_days'),
-    'sectors': loadModeDays('cr_sec_days', 'cr_is_days'),
+    'custom-index': loadModeDays('cr_di_days', null, 500),
+    'sectors': loadModeDays('cr_sec_days', 'cr_is_days', 200),
 };
 
 const maVisByMode = {
-    'custom-index': loadModeMaVis('cr_di_ma_vis'),
-    'sectors': loadModeMaVis('cr_sec_ma_vis', 'cr_is_ma_vis'),
+    'custom-index': loadModeMaVis('cr_di_ma_vis', null, true),
+    'sectors': loadModeMaVis('cr_sec_ma_vis', 'cr_is_ma_vis', false),
 };
 
 function applyIndicesSectorsMaVisibility() {
