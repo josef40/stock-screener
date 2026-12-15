@@ -98,7 +98,7 @@
     top: 100%;
     right: 0;
     width: 50vw;
-    height: calc(100vh - 36px);
+    height: auto;
     max-width: calc(100vw - 24px);
     max-height: calc(100vh - 36px);
     overflow-y: auto;
@@ -107,15 +107,14 @@
     background: var(--bg-panel);
     border: 1px solid var(--border);
     border-right: none;
-    border-bottom: none;
     border-radius: 0;
     box-shadow: -8px 12px 28px rgba(0, 0, 0, 0.6);
     padding: 10px;
     display: grid;
     grid-template-columns: 1fr 1fr 1.15fr;
-    grid-template-rows: 1fr;
+    grid-template-rows: auto;
     gap: 10px;
-    align-content: stretch;
+    align-content: start;
 }
 
 .fetching-col {
