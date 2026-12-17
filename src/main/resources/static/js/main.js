@@ -16,19 +16,13 @@ export function parseRouteFromLocation() {
     const first = segments[0].toLowerCase();
     if (first === 'charting') {
         const segSym = segments[1] ? decodeURIComponent(segments[1]).trim().toUpperCase() : null;
-        const qSym = (!segSym && (window.location.search === '?CI' || window.location.search === '?DI'))
-            ? '?CI'
-            : null;
-        return { module: 'charting', symbol: segSym || qSym || null };
+        return { module: 'charting', symbol: segSym || null };
     }
     if (first === 'holiday' || first === 'holidays') {
         return { module: 'holidays', symbol: null };
     }
-    if (first === 'custom-index' || first === 'sectors') {
-        return { module: first, symbol: null };
-    }
-    if (first === 'dinson-index' || first === 'indices-sectors') {
-        return { module: first === 'dinson-index' ? 'custom-index' : 'sectors', symbol: null };
+    if (first === 'sectors' || first === 'index-sectors' || first === 'indices-sectors') {
+        return { module: 'sectors', symbol: null };
     }
     if (segments.length === 1) {
         return { module: 'charting', symbol: decodeURIComponent(segments[0]).trim().toUpperCase() };
@@ -75,22 +69,20 @@ export function setActiveModule(modKey, { updateUrl = true } = {}) {
     options.forEach(opt => opt.classList.toggle('active', opt === chosen));
 
     const isCharting = key === 'charting';
-    const isCustomIndex = key === 'custom-index';
     const isSectors = key === 'sectors';
-    const isMarketOverview = isCustomIndex || isSectors;
     const isHolidays = key === 'holidays';
     document.body.classList.toggle('non-charting-mode', !isCharting);
     if (el.sidePanel) el.sidePanel.classList.toggle('non-charting-mode', !isCharting);
     if (el.modulePlaceholderPane) el.modulePlaceholderPane.classList.add('hidden');
     if (el.indicesSectorsView) {
-        el.indicesSectorsView.classList.toggle('hidden', !isMarketOverview);
-        el.indicesSectorsView.dataset.mode = isCustomIndex ? 'custom-index' : (isSectors ? 'sectors' : '');
+        el.indicesSectorsView.classList.toggle('hidden', !isSectors);
+        el.indicesSectorsView.dataset.mode = isSectors ? 'sectors' : '';
     }
-    if (el.isViewTitle && isMarketOverview) {
-        el.isViewTitle.textContent = isCustomIndex ? 'Custom Index' : 'Sectors';
+    if (el.isViewTitle && isSectors) {
+        el.isViewTitle.textContent = 'Index & Sectors';
     }
     if (el.holidaysView) el.holidaysView.classList.toggle('hidden', !isHolidays);
-    if (isMarketOverview) {
+    if (isSectors) {
         loadIndicesSectors();
     } else if (isHolidays) {
         renderHolidaysCalendar();

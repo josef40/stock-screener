@@ -1,7 +1,7 @@
 import { ctx, el, state } from './state.js';
 import { renderList } from './list-panel.js';
 import { clearChart, selectIndex, setHeaderFetchStatus, stopFetchWaitTimer, updateHeader } from './chart-controller.js';
-import { MARKET_SECTORS, customWickScale, ensureIndicesSectorsDataLoaded, scaleCustomWicks } from './indices-sectors.js';
+import { MARKET_SECTORS, ensureIndicesSectorsDataLoaded } from './indices-sectors.js';
 import { pollSyncStatus, restoreListScroll } from './sync-ui.js';
 
 // --- Helpers ---
@@ -149,22 +149,7 @@ function aggregateDailyBars(dailyBars, tf) {
     return Array.from(buckets.values());
 }
 
-export function getCustomChartPayload(symbol) {
-    if (symbol !== '?CI' || !ctx.indicesSectorsRawData) return null;
-    const rawBars = ctx.indicesSectorsRawData[ctx.diUse20d ? 'DI20' : 'DI'] || [];
-    const wick = customWickScale.CI ?? 0.2;
-    const dailyBars = scaleCustomWicks(rawBars, wick);
-    const bars = (state.timeframe === 'W' || state.timeframe === 'M')
-        ? aggregateDailyBars(dailyBars, state.timeframe)
-        : dailyBars;
-    return { symbol, name: 'Custom Index', bars };
-}
-
 export async function fetchChartData(symbol, signal, { prefetch = false } = {}) {
-    if (symbol === '?CI') {
-        await ensureIndicesSectorsDataLoaded();
-        return getCustomChartPayload(symbol) || { symbol, bars: [] };
-    }
     const tf = state.timeframe;
     const cache = getCacheForTimeframe(tf);
     if (cache.has(symbol) && (tf !== 'H' || prefetch || state.freshHourlySymbols.has(symbol))) {

@@ -1,12 +1,12 @@
 import { VALID_SAVED_COLORS, ctx, el, state } from './state.js';
-import { MA_CONFIGS, computeSmaData, maSeriesList } from './chart-core.js';
+import { MA_CONFIGS, computeSmaData } from './chart-core.js';
 import { loadIndicesSectorsColors } from './list-panel.js';
-import { loadCustomSymbol } from './chart-controller.js';
 import { updateMarketSignal } from './sync-ui.js';
 import { openSymbolChart } from './fetching.js';
 import { setActiveModule } from './main.js';
 
 export const MARKET_SECTORS = [
+    { symbol: 'QQQ', name: 'Nasdaq 100', description: 'Invesco QQQ Trust (Nasdaq-100 Index).' },
     { symbol: 'XLK', name: 'Information Technology', description: 'Software, hardware, semiconductors, and IT services.' },
     { symbol: 'XLC', name: 'Communication Services', description: 'Telecom carriers, media, entertainment, and interactive media.' },
     { symbol: 'XLV', name: 'Health Care', description: 'Pharmaceuticals, biotechnology, medical devices, and healthcare providers.' },
@@ -20,42 +20,21 @@ export const MARKET_SECTORS = [
     { symbol: 'XLI', name: 'Industrials', description: 'Aerospace, defense, machinery, construction, and transportation.' },
 ];
 
-export const CUSTOM_INDICES = [
-    { symbol: 'CI', isCustom: true, name: 'Custom Index' },
-];
-
 const savedIsColors = loadIndicesSectorsColors();
-state.indicesSectorsRows = [
-    ...CUSTOM_INDICES.map(item => {
-        const sym = `?${item.symbol}`;
-        const c = savedIsColors[sym];
-        return {
-            symbol: sym,
-            name: item.name,
-            exchange: 'US 5000',
-            type: 'IDX',
-            close: 0,
-            avgDollarVol20: 0,
-            adrPct20: 0,
-            inWatchlist: false,
-            color: VALID_SAVED_COLORS.has(c) ? c : null,
-        };
-    }),
-    ...MARKET_SECTORS.map(item => {
-        const c = savedIsColors[item.symbol];
-        return {
-            symbol: item.symbol,
-            name: item.name,
-            exchange: 'ETF',
-            type: 'ETF',
-            close: 0,
-            avgDollarVol20: 0,
-            adrPct20: 0,
-            inWatchlist: false,
-            color: VALID_SAVED_COLORS.has(c) ? c : null,
-        };
-    }),
-];
+state.indicesSectorsRows = MARKET_SECTORS.map(item => {
+    const c = savedIsColors[item.symbol];
+    return {
+        symbol: item.symbol,
+        name: item.name,
+        exchange: 'ETF',
+        type: 'ETF',
+        close: 0,
+        avgDollarVol20: 0,
+        adrPct20: 0,
+        inWatchlist: false,
+        color: VALID_SAVED_COLORS.has(c) ? c : null,
+    };
+});
 if (el.indicesSectorsCount) {
     el.indicesSectorsCount.textContent = state.indicesSectorsRows.length;
 }
@@ -64,13 +43,6 @@ const indicesSectorsChartMap = new Map();
 ctx.indicesSectorsRawData = null;
 let syncingIsCrosshair = false;
 let indicesSectorsSyncCross = localStorage.getItem('cr_is_cross_sync') === 'true';
-ctx.diUse20d = true;
-export const customWickScale = {
-    CI: 0.2,
-};
-function getActiveOverviewMode() {
-    return el.indicesSectorsView?.dataset.mode === 'custom-index' ? 'custom-index' : 'sectors';
-}
 
 function loadModeDays(key, fallbackKey, defaultDays = 200) {
     const raw = localStorage.getItem(key) ?? (fallbackKey ? localStorage.getItem(fallbackKey) : null);
@@ -78,7 +50,7 @@ function loadModeDays(key, fallbackKey, defaultDays = 200) {
     return (num === 100 || num === 200 || num === 500) ? num : defaultDays;
 }
 
-function loadModeMaVis(key, fallbackKey, default50 = true) {
+function loadModeMaVis(key, fallbackKey, default50 = false) {
     try {
         const rawStr = localStorage.getItem(key) ?? (fallbackKey ? localStorage.getItem(fallbackKey) : null);
         const raw = JSON.parse(rawStr || 'null');
@@ -96,30 +68,21 @@ function loadModeMaVis(key, fallbackKey, default50 = true) {
     return { 10: false, 20: false, 50: default50, 200: false };
 }
 
-const daysByMode = {
-    'custom-index': loadModeDays('cr_di_days', null, 500),
-    'sectors': loadModeDays('cr_sec_days', 'cr_is_days', 200),
-};
-
-const maVisByMode = {
-    'custom-index': loadModeMaVis('cr_di_ma_vis', null, true),
-    'sectors': loadModeMaVis('cr_sec_ma_vis', 'cr_is_ma_vis', false),
-};
+let sectorsDays = loadModeDays('cr_sec_days', 'cr_is_days', 200);
+const sectorsMaVis = loadModeMaVis('cr_sec_ma_vis', 'cr_is_ma_vis', false);
 
 function applyIndicesSectorsMaVisibility() {
-    const activeMa = maVisByMode[getActiveOverviewMode()];
     const group = document.getElementById('is-ma-toggle-group');
     if (group) {
         group.querySelectorAll('.sent-leg-item').forEach(btn => {
             const p = Number(btn.dataset.ma);
-            btn.classList.toggle('active', Boolean(activeMa[p]));
+            btn.classList.toggle('active', Boolean(sectorsMaVis[p]));
         });
     }
     for (const entry of indicesSectorsChartMap.values()) {
-        const modeMa = entry.isCustom ? maVisByMode['custom-index'] : maVisByMode['sectors'];
         if (entry.maSeriesList) {
             entry.maSeriesList.forEach(({ period, series }) => {
-                series.applyOptions({ visible: Boolean(modeMa[period]) });
+                series.applyOptions({ visible: Boolean(sectorsMaVis[period]) });
             });
         }
     }
@@ -132,10 +95,8 @@ if (isMaGroupEl) {
         btn.addEventListener('click', () => {
             const p = Number(btn.dataset.ma);
             if (![10, 20, 50, 200].includes(p)) return;
-            const mode = getActiveOverviewMode();
-            maVisByMode[mode][p] = !maVisByMode[mode][p];
-            const key = mode === 'custom-index' ? 'cr_di_ma_vis' : 'cr_sec_ma_vis';
-            localStorage.setItem(key, JSON.stringify(maVisByMode[mode]));
+            sectorsMaVis[p] = !sectorsMaVis[p];
+            localStorage.setItem('cr_sec_ma_vis', JSON.stringify(sectorsMaVis));
             applyIndicesSectorsMaVisibility();
         });
     });
@@ -164,9 +125,8 @@ if (btnIsCrossToggle) {
 
 function syncIsDaysBtns() {
     if (!el.isDaysToggle) return;
-    const activeDays = daysByMode[getActiveOverviewMode()];
     el.isDaysToggle.querySelectorAll('.btn-days-opt').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.days === String(activeDays));
+        btn.classList.toggle('active', btn.dataset.days === String(sectorsDays));
     });
 }
 
@@ -176,10 +136,8 @@ if (el.isDaysToggle) {
         btn.addEventListener('click', () => {
             const raw = btn.dataset.days;
             const num = Number(raw);
-            const mode = getActiveOverviewMode();
-            daysByMode[mode] = (num === 100 || num === 500) ? num : 200;
-            const key = mode === 'custom-index' ? 'cr_di_days' : 'cr_sec_days';
-            localStorage.setItem(key, String(daysByMode[mode]));
+            sectorsDays = (num === 100 || num === 500) ? num : 200;
+            localStorage.setItem('cr_sec_days', String(sectorsDays));
             syncIsDaysBtns();
             renderIndicesSectorsData();
         });
@@ -193,26 +151,18 @@ function ensureIndicesSectorsGridBuilt() {
         container.innerHTML = '';
         for (const item of items) {
             const card = document.createElement('div');
-            card.className = 'is-card';
+            card.className = 'is-card' + (item.symbol === 'QQQ' ? ' is-qqq-card' : '');
 
             const head = document.createElement('div');
             head.className = 'is-card-head';
-            head.title = item.isCustom ? `${item.symbol} — ${item.name}` : `Open ${item.symbol} in Charting`;
+            head.title = `Open ${item.symbol} in Charting`;
             head.innerHTML =
                 `<span class="is-card-sym">${item.symbol}</span>` +
                 `<span class="is-card-name">${item.name}</span>`;
-            if (item.isCustom) {
-                head.title = `Open ?${item.symbol} in Charting`;
-                head.addEventListener('click', () => {
-                    setActiveModule('charting');
-                    loadCustomSymbol(`?${item.symbol}`);
-                });
-            } else {
-                head.addEventListener('click', () => {
-                    setActiveModule('charting');
-                    openSymbolChart(item.symbol);
-                });
-            }
+            head.addEventListener('click', () => {
+                setActiveModule('charting');
+                openSymbolChart(item.symbol);
+            });
 
             const chartEl = document.createElement('div');
             chartEl.className = 'is-card-chart';
@@ -269,7 +219,6 @@ function ensureIndicesSectorsGridBuilt() {
                 lastValueVisible: false,
             });
 
-            const itemMaVis = item.isCustom ? maVisByMode['custom-index'] : maVisByMode['sectors'];
             const maSeriesList = MA_CONFIGS.map(cfg => ({
                 period: cfg.period,
                 series: miniChart.addLineSeries({
@@ -278,7 +227,7 @@ function ensureIndicesSectorsGridBuilt() {
                     priceLineVisible: false,
                     lastValueVisible: false,
                     crosshairMarkerVisible: false,
-                    visible: Boolean(itemMaVis[cfg.period]),
+                    visible: Boolean(sectorsMaVis[cfg.period]),
                 }),
             }));
 
@@ -329,39 +278,18 @@ function ensureIndicesSectorsGridBuilt() {
                 maSeriesList,
                 chartEl,
                 daysEl,
-                isCustom: Boolean(item.isCustom),
                 barByTime: new Map(),
             });
         }
     };
 
-    const customGridEl = document.getElementById('is-grid-custom');
-    if (customGridEl) {
-        buildGroup(CUSTOM_INDICES, customGridEl);
-    }
     buildGroup(MARKET_SECTORS, el.sectorsGrid);
-}
-
-export function scaleCustomWicks(bars, wickScale) {
-    return bars.map(b => {
-        const bodyTop = Math.max(b.open, b.close);
-        const bodyBot = Math.min(b.open, b.close);
-        const high = bodyTop + Math.max(0, b.high - bodyTop) * wickScale;
-        const low = Math.max(0.01, bodyBot - Math.max(0, bodyBot - b.low) * wickScale);
-        return { time: b.time, open: b.open, high, low, close: b.close, volume: b.volume };
-    });
 }
 
 function renderIndicesSectorsData() {
     if (!ctx.indicesSectorsRawData) return;
     for (const [sym, entry] of indicesSectorsChartMap.entries()) {
-        let rawBars;
-        if (sym === 'CI') {
-            rawBars = ctx.indicesSectorsRawData[ctx.diUse20d ? 'DI20' : 'DI'] || [];
-        } else {
-            rawBars = ctx.indicesSectorsRawData[sym] || [];
-        }
-        const allBars = entry.isCustom ? scaleCustomWicks(rawBars, customWickScale[sym] ?? 0.2) : rawBars;
+        const allBars = ctx.indicesSectorsRawData[sym] || [];
         if (entry.daysEl) {
             if (allBars.length > 0) {
                 entry.daysEl.textContent = `${allBars.length}d`;
@@ -371,8 +299,7 @@ function renderIndicesSectorsData() {
                 entry.daysEl.classList.add('hidden');
             }
         }
-        const modeDays = entry.isCustom ? daysByMode['custom-index'] : daysByMode['sectors'];
-        const bars = allBars.slice(-modeDays);
+        const bars = allBars.slice(-sectorsDays);
         const minVisibleTime = bars.length > 0 ? bars[0].time : Infinity;
         entry.barByTime = new Map(bars.map(b => [b.time, b]));
         entry.series.setData(bars.map(b => ({
@@ -392,7 +319,7 @@ function renderIndicesSectorsData() {
             height: entry.chartEl.clientHeight,
         });
         if (bars.length > 0) {
-            const visibleSpan = modeDays;
+            const visibleSpan = sectorsDays;
             const gapBars = Math.max(5, Math.round(visibleSpan * 0.05));
             entry.chart.timeScale().setVisibleLogicalRange({
                 from: bars.length - visibleSpan,
@@ -402,84 +329,6 @@ function renderIndicesSectorsData() {
     }
     updateMarketSignal();
 }
-
-function formatCompactDv(val) {
-    if (!Number.isFinite(val)) return '—';
-    if (val >= 1e9) return `$${(val / 1e9).toFixed(1)}B`;
-    if (val >= 1e6) return `$${(val / 1e6).toFixed(0)}M`;
-    return `$${Math.round(val / 1e3)}K`;
-}
-
-function renderCustomMoversPanel(bodyEl, rows) {
-    if (!bodyEl) return;
-    if (!Array.isArray(rows) || rows.length === 0) {
-        bodyEl.innerHTML = '<div class="is-mover-row"><span class="is-mover-meta">No rows</span></div>';
-        return;
-    }
-    bodyEl.innerHTML = '';
-    rows.forEach((r) => {
-        const rowEl = document.createElement('div');
-        rowEl.className = 'is-mover-row is-rank-row';
-
-        const symEl = document.createElement('span');
-        symEl.className = 'is-mover-sym';
-        symEl.textContent = r.symbol;
-        symEl.title = `${r.symbol} (${r.date}) · Close $${Number(r.close).toFixed(2)}`;
-        symEl.addEventListener('click', () => {
-            setActiveModule('charting');
-            openSymbolChart(r.symbol);
-        });
-
-        const dvEl = document.createElement('span');
-        dvEl.className = 'is-mover-meta';
-        dvEl.style.textAlign = 'right';
-        dvEl.textContent = formatCompactDv(r.dollarVolume);
-
-        const shareVal = Number(r.dvSharePct || 0);
-        const shareEl = document.createElement('span');
-        shareEl.className = 'is-mover-share';
-        shareEl.textContent = `${shareVal >= 10 ? shareVal.toFixed(1) : shareVal.toFixed(2)}%`;
-        shareEl.title = `${shareVal.toFixed(2)}% of total US stock dollar volume (${ctx.diUse20d ? '20d avg' : '1d'})`;
-
-        rowEl.append(symEl, dvEl, shareEl);
-        bodyEl.appendChild(rowEl);
-    });
-}
-
-async function loadCustomIndexMovers() {
-    const diTitle = document.getElementById('is-di-movers-title');
-    try {
-        const res = await fetch(`/api/custom-indices/movers?dv20=${ctx.diUse20d}`);
-        if (!res.ok) return;
-        const data = await res.json();
-        const diRows = data.di || [];
-        if (diTitle) {
-            diTitle.textContent = `Top ${diRows.length} Most Liquid`;
-        }
-        renderCustomMoversPanel(document.getElementById('is-di-movers-body'), diRows);
-    } catch {
-        // ignore
-    }
-}
-
-(() => {
-    const btn = document.getElementById('btn-di-movers-toggle');
-    const panel = document.getElementById('is-di-movers');
-    if (!btn || !panel) return;
-    const applyOpen = (open) => {
-        panel.classList.toggle('open', open);
-        btn.classList.toggle('open', open);
-        btn.setAttribute('aria-expanded', String(open));
-        btn.title = open ? 'Collapse Top 20 Most Liquid' : 'Expand Top 20 Most Liquid';
-    };
-    let isOpen = localStorage.getItem('cr_is_di_movers_open') === 'true';
-    applyOpen(isOpen);
-    btn.addEventListener('click', () => {
-        isOpen = !isOpen;
-        localStorage.setItem('cr_is_di_movers_open', String(isOpen));
-        applyOpen(isOpen);
-    });
-})();
 
 let indicesSectorsFetchPromise = null;
 
@@ -513,7 +362,6 @@ export async function loadIndicesSectors() {
     if (!data) return;
     if (isVisible) {
         renderIndicesSectorsData();
-        loadCustomIndexMovers();
     }
 }
 

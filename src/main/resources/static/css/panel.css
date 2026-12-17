@@ -2791,6 +2791,13 @@ body.non-charting-mode .chart-stage::after {
     transform: rotate(180deg);
 }
 
+.is-grid-sectors .is-card.is-qqq-card {
+    border: 1px solid #f59e0b;
+    outline: 1px solid #f59e0b;
+    outline-offset: -1px;
+    z-index: 2;
+}
+
 #indices-sectors-view[data-mode="sectors"] .is-section-sectors {
     flex: 1;
     min-height: 0;

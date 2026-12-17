@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 public class IndicesSectorsSyncService {
 
     public static final List<String> SYMBOLS = List.of(
-        "XLK", "XLC", "XLV", "XLY", "XLP", "XLF", "XLRE", "XLE", "XLB", "XLU", "XLI"
+        "QQQ", "XLK", "XLC", "XLV", "XLY", "XLP", "XLF", "XLRE", "XLE", "XLB", "XLU", "XLI"
     );
 
     private static final String STATE_IS_AUTO_SYNC = "IS_NEW_AUTO_SYNC";

@@ -1,7 +1,7 @@
 import { ctx, el, state } from './state.js';
 import { candleSeries, chart, computeChartTimeMeta, computeLodSegments, computeSmaData, maSeriesList, resetChartView, syncOverlayRightOffset, updateSizeCalculator, updateVolumeStats, volumeAvgSeries, volumeSeries } from './chart-core.js';
 import { loadDrawings, renderDrawings, updateCandleHlPill } from './drawings.js';
-import { NoCallsError, fetchChartData, formatPct, getActiveRows, getCacheForTimeframe, getCustomChartPayload, getFetchEndpoint, prefetchNeighbors } from './data-fetch.js';
+import { NoCallsError, fetchChartData, formatPct, getActiveRows, getCacheForTimeframe, getFetchEndpoint, prefetchNeighbors } from './data-fetch.js';
 import { renderList, updateNavPosition } from './list-panel.js';
 import { ensureIndicesSectorsDataLoaded } from './indices-sectors.js';
 import { pollSyncStatus, saveListScroll } from './sync-ui.js';
@@ -107,7 +107,6 @@ const EXCHANGE_DISPLAY_MAP = {
 };
 
 function formatExchangeLabel(sym, rawExchange) {
-    if (sym === '?CI') return 'US 5000';
     const ex = (rawExchange || '').trim().toUpperCase();
     if (!ex) return '';
     return EXCHANGE_DISPLAY_MAP[ex] || ex;
@@ -145,12 +144,8 @@ export function updateHeader(row, data) {
             el.hdrExchange.classList.add('hidden');
         }
     }
-    const desc = sym === '?CI'
-        ? 'Custom Index'
-        : (data?.name || row?.name || stockMatch?.name || '');
-    const typeLabel = sym === '?CI'
-        ? 'Index'
-        : formatTypeLabel(data?.type || row?.type || stockMatch?.type || '');
+    const desc = data?.name || row?.name || stockMatch?.name || '';
+    const typeLabel = formatTypeLabel(data?.type || row?.type || stockMatch?.type || '');
     if (el.sptTicker) el.sptTicker.textContent = sym || '—';
     if (el.sptDesc) {
         el.sptDesc.textContent = desc || '—';
@@ -164,7 +159,7 @@ export function updateHeader(row, data) {
 
 export function updateHdrMarkPill(sym, data) {
     if (!el.btnHdrMark) return;
-    if (!sym || sym === '?CI') {
+    if (!sym) {
         el.btnHdrMark.classList.add('hidden');
         return;
     }
@@ -181,7 +176,7 @@ export function updateHdrMarkPill(sym, data) {
 
 if (el.btnHdrMark) {
     el.btnHdrMark.addEventListener('click', () => {
-        if (state.activeSymbol && state.activeSymbol !== '?CI') {
+        if (state.activeSymbol) {
             toggleWatchlist(state.activeSymbol);
         }
     });
@@ -276,18 +271,9 @@ export function applyTimeframeUi(tf) {
     updateTimeframeFetchedIndicators();
 }
 
-function isCustomIndexSymbol(sym) {
-    return sym === '?CI';
-}
-
 export function isTimeframeFetched(sym, tf) {
     if (!sym) return false;
     const checkTf = (tf === 'W' || tf === 'M') ? 'D' : tf;
-    if (isCustomIndexSymbol(sym)) {
-        if (checkTf !== 'D') return false;
-        const payload = getCustomChartPayload(sym);
-        return Boolean(payload && payload.bars && payload.bars.length > 0);
-    }
     const cache = getCacheForTimeframe(checkTf);
     const entry = cache.get(sym);
     if (entry && entry.bars && entry.bars.length > 0) return true;
@@ -304,27 +290,25 @@ export function isTimeframeFetched(sym, tf) {
 
 export function updateTimeframeFetchedIndicators() {
     const sym = state.activeSymbol;
-    const customOnly = isCustomIndexSymbol(sym);
     if (el.btnTfMonthly) el.btnTfMonthly.classList.toggle('fetched', isTimeframeFetched(sym, 'M'));
     if (el.btnTfWeekly) el.btnTfWeekly.classList.toggle('fetched', isTimeframeFetched(sym, 'W'));
     if (el.btnTfDaily) el.btnTfDaily.classList.toggle('fetched', isTimeframeFetched(sym, 'D'));
     if (el.btnTfHourly) {
         el.btnTfHourly.classList.toggle('fetched', isTimeframeFetched(sym, 'H'));
-        el.btnTfHourly.disabled = customOnly;
+        el.btnTfHourly.disabled = false;
     }
     if (el.btnTf15m) {
         el.btnTf15m.classList.toggle('fetched', isTimeframeFetched(sym, '15m'));
-        el.btnTf15m.disabled = customOnly;
+        el.btnTf15m.disabled = false;
     }
     if (el.btnTf1m) {
         el.btnTf1m.classList.toggle('fetched', isTimeframeFetched(sym, '1m'));
-        el.btnTf1m.disabled = customOnly;
+        el.btnTf1m.disabled = false;
     }
 }
 
 export async function setTimeframe(tf) {
     if (!['M', 'W', 'D', 'H', '15m', '1m'].includes(tf)) return;
-    if (isCustomIndexSymbol(state.activeSymbol) && !['D', 'W', 'M'].includes(tf)) return;
     if (state.timeframe === tf) return;
     state.timeframe = tf;
     localStorage.setItem('cr_timeframe', tf);
@@ -349,26 +333,6 @@ if (el.btnTf1m) el.btnTf1m.addEventListener('click', () => setTimeframe('1m'));
 export async function loadCustomSymbol(symbol) {
     if (!symbol) return;
     hideChartNotice();
-    if (symbol === '?CI') {
-        if (!['D', 'W', 'M'].includes(state.timeframe)) {
-            state.timeframe = 'D';
-            localStorage.setItem('cr_timeframe', 'D');
-            applyTimeframeUi('D');
-        }
-        await ensureIndicesSectorsDataLoaded();
-        const data = getCustomChartPayload(symbol) || { symbol, bars: [] };
-        const prevRow = el.tickerList.querySelector('.ticker-row.selected');
-        if (prevRow) prevRow.classList.remove('selected');
-        state.selectedIndex = -1;
-        state.activeSymbol = symbol;
-        persistActiveSymbol(symbol);
-        updateNavPosition();
-        updateHeader({ symbol, name: data.name });
-        renderChart({ symbol }, data);
-        updateTimeframeFetchedIndicators();
-        setHeaderFetchStatus('');
-        return;
-    }
     const activeIdx = getActiveRows().findIndex(r => r.symbol === symbol);
     if (activeIdx >= 0) {
         setHeaderFetchStatus('');

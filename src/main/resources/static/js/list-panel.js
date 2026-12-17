@@ -2,7 +2,6 @@ import { IS_COLORS_STORAGE_KEY, IS_LAST_COLOR_STORAGE_KEY, VALID_SAVED_COLORS, c
 import { appendContextMenuCloseButton, closeChartContextMenu } from './drawings.js';
 import { getActiveRows } from './data-fetch.js';
 import { selectIndex, toggleWatchlist } from './chart-controller.js';
-import { CUSTOM_INDICES } from './indices-sectors.js';
 import { clearAllIndicesSectorsColors, clearAllWatchlistColors } from './sync-ui.js';
 import { addToBatchFetchQueue } from './fetching.js';
 
@@ -623,14 +622,6 @@ export function renderList() {
     const isIndicesSectors = state.activeTab === 'indices-sectors';
 
     rows.forEach((row, idx) => {
-        if (state.activeTab === 'indices-sectors') {
-            if (idx === 0 || idx === CUSTOM_INDICES.length) {
-                const hdr = document.createElement('div');
-                hdr.className = 'list-group-header';
-                hdr.textContent = idx === 0 ? 'Custom Index' : 'Sectors';
-                frag.appendChild(hdr);
-            }
-        }
         if (isWatchlist) {
             const sectionsHere = state.watchlistSections.filter(s => s.index === idx);
             for (const sec of sectionsHere) {

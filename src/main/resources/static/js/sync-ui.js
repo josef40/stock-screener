@@ -86,16 +86,16 @@ function evalSma50Signal(bars) {
 
 export function updateMarketSignal() {
     if (!el.chartMarketSignal) return;
-    const diBars = ctx.indicesSectorsRawData ? (ctx.indicesSectorsRawData[ctx.diUse20d ? 'DI20' : 'DI'] || []) : [];
-    const diSig = evalSma50Signal(diBars);
-    if (!diSig) {
+    const qqqBars = ctx.indicesSectorsRawData ? (ctx.indicesSectorsRawData.QQQ || []) : [];
+    const sig = evalSma50Signal(qqqBars);
+    if (!sig) {
         el.chartMarketSignal.classList.add('hidden');
         return;
     }
 
-    const txt = `Custom Index (${diSig.dateStr}): ${diSig.close.toFixed(2)} vs 50 MA ${diSig.sma50.toFixed(2)} (${diSig.isBull ? 'Above' : 'Below'})`;
+    const txt = `QQQ (${sig.dateStr}): ${sig.close.toFixed(2)} vs 50 MA ${sig.sma50.toFixed(2)} (${sig.isBull ? 'Above' : 'Below'})`;
     if (el.marketSignalDotDi) {
-        el.marketSignalDotDi.className = `market-signal-dot ${diSig.isBull ? 'bull' : 'bear'}`;
+        el.marketSignalDotDi.className = `market-signal-dot ${sig.isBull ? 'bull' : 'bear'}`;
         el.marketSignalDotDi.title = txt;
     }
 

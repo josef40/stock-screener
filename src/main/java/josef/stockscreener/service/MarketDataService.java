@@ -27,7 +27,6 @@ public class MarketDataService {
     private final DailyBarRepository dailyBarRepository;
     private final TickerRepository tickerRepository;
     private final WatchlistRepository watchlistRepository;
-    private final CustomIndexService customIndexService;
 
     public Map<String, List<HourlyBarDto>> getIndicesSectorsDaily() {
         Map<String, List<HourlyBarDto>> result = new LinkedHashMap<>();
@@ -41,7 +40,6 @@ public class MarketDataService {
                 list.add(new HourlyBarDto(epochSec, bar.getOpen(), bar.getHigh(), bar.getLow(), bar.getClose(), bar.getVolume()));
             }
         }
-        result.putAll(customIndexService.getCustomIndexBars());
         return result;
     }
 
