@@ -141,4 +141,9 @@ stock-screener/
      .\mvnw.cmd package
      java -jar target/stock-screener.jar
      ```
-4. Open **http://localhost:8080**
+   * Build and run as a Windows desktop app (port `8081`):
+     ```powershell
+     .\build-exe.ps1
+     .\dist\StockScreener\StockScreener.exe
+     ```
+4. Open **http://localhost:8080** (unless launched via `StockScreener.exe`, which opens automatically on `http://localhost:8081`)
