@@ -1,7 +1,17 @@
 $ErrorActionPreference = 'Stop'
 
+$running = Get-Process -Name "StockScreener" -ErrorAction SilentlyContinue
+if ($running) {
+    Write-Host "Stopping running StockScreener..."
+    $running | Stop-Process -Force
+    $running | Wait-Process -Timeout 10 -ErrorAction SilentlyContinue
+}
+
 Write-Host "1/3 Building Spring Boot JAR..."
-.\mvnw.cmd package -DskipTests
+.\mvnw.cmd clean package -DskipTests
+if ($LASTEXITCODE -ne 0) {
+    throw "Maven build failed (exit code $LASTEXITCODE). If target\stock-screener.jar is locked, stop any running java -jar process using it."
+}
 
 $jarPath = "target\stock-screener.jar"
 if (-not (Test-Path $jarPath)) {
@@ -29,6 +39,9 @@ jpackage `
   --main-class "org.springframework.boot.loader.launch.JarLauncher" `
   --dest "dist" `
   --arguments "--desktop"
+if ($LASTEXITCODE -ne 0) {
+    throw "jpackage failed (exit code $LASTEXITCODE)."
+}
 
 Write-Host "3/3 Copying .env if present..."
 if (Test-Path ".env") {
