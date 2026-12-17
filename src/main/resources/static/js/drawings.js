@@ -173,13 +173,27 @@ function drawHorizontalLine(ctx, price, plotW, totalW, totalH, isPreview) {
     ctx.restore();
 }
 
+function logicalToX(ts, logical) {
+    if (typeof logical !== 'number' || !Number.isFinite(logical)) return null;
+    const direct = ts.logicalToCoordinate(logical);
+    if (direct !== null) return direct;
+    const lastIdx = ctx.chartTimeMeta.lastIndex;
+    if (lastIdx < 0) return null;
+    const spacing = ts.options().barSpacing || 6;
+    const x0 = ts.logicalToCoordinate(0);
+    if (x0 !== null) return x0 + logical * spacing;
+    const xLast = ts.logicalToCoordinate(lastIdx);
+    if (xLast !== null) return xLast + (logical - lastIdx) * spacing;
+    return null;
+}
+
 function drawTrendLine(ctx, trend, ts, plotW, totalH) {
     if (!trend.p1 || !trend.p2) return;
     const l1 = (typeof trend.p1.t === 'number' ? timestampToLogical(trend.p1.t) : null) ?? trend.p1.l;
     const l2 = (typeof trend.p2.t === 'number' ? timestampToLogical(trend.p2.t) : null) ?? trend.p2.l;
-    const x1 = ts.logicalToCoordinate(l1);
+    const x1 = logicalToX(ts, l1);
     const y1 = candleSeries.priceToCoordinate(trend.p1.p);
-    const x2 = ts.logicalToCoordinate(l2);
+    const x2 = logicalToX(ts, l2);
     const y2 = candleSeries.priceToCoordinate(trend.p2.p);
     if (x1 === null || y1 === null || x2 === null || y2 === null) return;
 
@@ -202,9 +216,9 @@ function drawBox(ctx, stroke, ts, plotW, totalH) {
     if (!stroke || !stroke.p1 || !stroke.p2) return;
     const l1 = (typeof stroke.p1.t === 'number' ? timestampToLogical(stroke.p1.t) : null) ?? stroke.p1.l;
     const l2 = (typeof stroke.p2.t === 'number' ? timestampToLogical(stroke.p2.t) : null) ?? stroke.p2.l;
-    const x1 = ts.logicalToCoordinate(l1);
+    const x1 = logicalToX(ts, l1);
     const y1 = candleSeries.priceToCoordinate(stroke.p1.p);
-    const x2 = ts.logicalToCoordinate(l2);
+    const x2 = logicalToX(ts, l2);
     const y2 = candleSeries.priceToCoordinate(stroke.p2.p);
     if (x1 === null || y1 === null || x2 === null || y2 === null) return;
 
@@ -316,7 +330,7 @@ export function renderDrawings() {
                 const pts = [];
                 for (const pt of stroke) {
                     const logical = (typeof pt.t === 'number' ? timestampToLogical(pt.t) : null) ?? pt.l;
-                    const x = ts.logicalToCoordinate(logical);
+                    const x = logicalToX(ts, logical);
                     const y = candleSeries.priceToCoordinate(pt.p);
                     if (x !== null && y !== null) pts.push({ x, y });
                 }
@@ -356,33 +370,63 @@ export function renderDrawings() {
     drawMeasureOverlay(g, ts, plotW, totalH);
 }
 
+const inFlightDrawingLoads = new Map();
+const localDrawingRevisions = new Map();
+
 export async function loadDrawings(symbol) {
     if (!symbol) return;
     if (state.drawingsCache.has(symbol)) {
         renderDrawings();
         return;
     }
-    try {
-        const res = await fetch(`/api/charts/${encodeURIComponent(symbol)}/drawings`);
-        if (!res.ok) return;
-        const body = await res.json();
-        const strokes = JSON.parse(body.strokesJson || '[]');
-        state.drawingsCache.set(symbol, Array.isArray(strokes) ? strokes : []);
-        if (state.activeSymbol === symbol) {
-            renderDrawings();
-        }
-    } catch {
-        // ignore transient load error
+    if (inFlightDrawingLoads.has(symbol)) {
+        return inFlightDrawingLoads.get(symbol);
     }
+    const revAtStart = localDrawingRevisions.get(symbol) || 0;
+    const promise = (async () => {
+        try {
+            const res = await fetch(`/api/charts/${encodeURIComponent(symbol)}/drawings`);
+            if (!res.ok) return;
+            const body = await res.json();
+            const parsed = JSON.parse(body.strokesJson || '[]');
+            const serverStrokes = Array.isArray(parsed) ? parsed : [];
+            const currentRev = localDrawingRevisions.get(symbol) || 0;
+            if (currentRev === revAtStart) {
+                state.drawingsCache.set(symbol, serverStrokes);
+            } else {
+                const localStrokes = state.drawingsCache.get(symbol) || [];
+                const merged = [...serverStrokes, ...localStrokes];
+                state.drawingsCache.set(symbol, merged);
+                saveDrawings(symbol, merged);
+            }
+            if (state.activeSymbol === symbol) {
+                renderDrawings();
+            }
+        } catch {
+            // ignore transient load error
+        } finally {
+            inFlightDrawingLoads.delete(symbol);
+        }
+    })();
+    inFlightDrawingLoads.set(symbol, promise);
+    return promise;
 }
 
 function saveDrawings(symbol, strokes) {
+    localDrawingRevisions.set(symbol, (localDrawingRevisions.get(symbol) || 0) + 1);
     fetch(`/api/charts/${encodeURIComponent(symbol)}/drawings`, {
         method: 'PUT',
+        keepalive: true,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ strokesJson: JSON.stringify(strokes) }),
     })
-        .then(() => loadDrawingHistory())
+        .then(res => {
+            if (!res.ok) {
+                console.error('Failed to save drawings:', symbol, res.status);
+                return;
+            }
+            return loadDrawingHistory();
+        })
         .catch(console.error);
 }
 

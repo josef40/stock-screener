@@ -356,39 +356,44 @@ export function updateVolumeStats(index) {
 
 ctx.ignoreRangeChange = false;
 ctx.hasChartData = false;
-ctx.chartTimeMeta = { firstTime: 0, lastTime: 0, lastIndex: -1, stepSeconds: 3600, bars: [] };
+ctx.chartTimeMeta = { firstTime: 0, lastTime: 0, lastIndex: -1, stepSeconds: 3600, avgStepSeconds: 3600, bars: [] };
 
 export function computeChartTimeMeta(bars) {
     if (!bars || bars.length === 0) {
-        return { firstTime: 0, lastTime: 0, lastIndex: -1, stepSeconds: 3600, bars: [] };
+        return { firstTime: 0, lastTime: 0, lastIndex: -1, stepSeconds: 3600, avgStepSeconds: 3600, bars: [] };
     }
     let minStep = Infinity;
     for (let i = 1; i < bars.length; i++) {
         const diff = bars[i].time - bars[i - 1].time;
         if (diff > 0 && diff < minStep) minStep = diff;
     }
+    const stepSeconds = Number.isFinite(minStep) ? minStep : 3600;
+    const span = bars[bars.length - 1].time - bars[0].time;
+    const avgStepSeconds = bars.length > 1 && span > 0 ? span / (bars.length - 1) : stepSeconds;
     return {
         firstTime: bars[0].time,
         lastTime: bars[bars.length - 1].time,
         lastIndex: bars.length - 1,
-        stepSeconds: Number.isFinite(minStep) ? minStep : 3600,
+        stepSeconds,
+        avgStepSeconds,
         bars,
     };
 }
 
 export function logicalToTimestamp(logical) {
-    if (!ctx.hasChartData || ctx.chartTimeMeta.lastIndex < 0) return null;
-    const idx = Math.round(logical);
-    if (idx >= 0 && idx < ctx.chartTimeMeta.bars.length) {
-        return ctx.chartTimeMeta.bars[idx].time;
+    if (!ctx.hasChartData || ctx.chartTimeMeta.lastIndex < 0 || typeof logical !== 'number' || !Number.isFinite(logical)) return null;
+    const bars = ctx.chartTimeMeta.bars;
+    if (logical < 0) {
+        return ctx.chartTimeMeta.firstTime + logical * (ctx.chartTimeMeta.avgStepSeconds || ctx.chartTimeMeta.stepSeconds);
     }
-    if (idx > ctx.chartTimeMeta.lastIndex) {
-        return ctx.chartTimeMeta.lastTime + (idx - ctx.chartTimeMeta.lastIndex) * ctx.chartTimeMeta.stepSeconds;
+    if (logical > ctx.chartTimeMeta.lastIndex) {
+        return ctx.chartTimeMeta.lastTime + (logical - ctx.chartTimeMeta.lastIndex) * ctx.chartTimeMeta.stepSeconds;
     }
-    if (idx < 0) {
-        return ctx.chartTimeMeta.firstTime + idx * ctx.chartTimeMeta.stepSeconds;
-    }
-    return null;
+    const lo = Math.floor(logical);
+    const hi = Math.min(ctx.chartTimeMeta.lastIndex, lo + 1);
+    const frac = logical - lo;
+    if (lo === hi || frac <= 0) return bars[lo].time;
+    return bars[lo].time + frac * (bars[hi].time - bars[lo].time);
 }
 
 
@@ -664,10 +669,11 @@ resizeObserver.observe(el.chartContainer);
 
 
 export function timestampToLogical(t) {
-    if (typeof t !== 'number' || !ctx.hasChartData || ctx.chartTimeMeta.lastIndex < 0) return null;
+    if (typeof t !== 'number' || !Number.isFinite(t) || !ctx.hasChartData || ctx.chartTimeMeta.lastIndex < 0) return null;
     const bars = ctx.chartTimeMeta.bars;
     if (t <= ctx.chartTimeMeta.firstTime) {
-        return (t - ctx.chartTimeMeta.firstTime) / ctx.chartTimeMeta.stepSeconds;
+        const step = ctx.chartTimeMeta.avgStepSeconds || ctx.chartTimeMeta.stepSeconds;
+        return (t - ctx.chartTimeMeta.firstTime) / step;
     }
     if (t >= ctx.chartTimeMeta.lastTime) {
         return ctx.chartTimeMeta.lastIndex + (t - ctx.chartTimeMeta.lastTime) / ctx.chartTimeMeta.stepSeconds;
